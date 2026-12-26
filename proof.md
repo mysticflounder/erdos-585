@@ -1,6 +1,6 @@
 # Erdős 585: explicit lower constants, and a superlinear bound for nested cycles
 
-Label: `PROVEN (1 referee report, all confirmed: verify/0585-proof1.json)`. Logarithms are natural. The construction has
+Label: `PROVEN (1 referee report, all confirmed: referee/0585-proof1.json)`. Logarithms are natural. The construction has
 the form of the one in Section 5 of Chakraborti, Janzer, Methuku and Montgomery, *Regular
 subgraphs at every density* (arXiv:2411.11785), which they describe as a modification of the
 construction of Pyber, Rödl and Szemerédi (J. Combin. Theory Ser. B 63 (1995), 41-54): a random
@@ -216,3 +216,7 @@ Section 3, with a constant that depends only on the parameters. ∎
   `V(C1) ⊆ V(C2)`, `|V(C1)| >= theta|V(C2)|`, has order `N ln ln N`: the lower bound is
   Theorem 2(b), and the upper bound is the case `theta = 1`.
 - Open here: whether some fixed `theta > 0` allows a linear bound.
+  Note added 26 December 2026: J. Johnson (doi:10.5281/zenodo.25123338, 12 December 2026,
+  unrefereed) claims that for all `D` and `delta > 0` there are graphs with at least `D N`
+  edges in which every cycle `C` has at most `delta |V(C)|` chords. Every edge of `C1` is a chord
+  of `C2`, so, conditional on that theorem, no fixed `theta > 0` allows a linear bound.

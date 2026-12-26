@@ -1,0 +1,126 @@
+name: comparator
+
+# conformance: builds the project and the comparator group, then runs
+#              comparator/check-conformance.sh (axiom audit).
+# comparator:  the leanprover/comparator run. It checks that Challenge.lean and
+#              Solution.lean state the same theorems, checks the axioms, and
+#              re-checks the proofs with nanoda and the Lean kernel. It ends with
+#              "Your solution is okay!".
+# See comparator/README.md for the tool versions and the lean4export patch.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'comparator/**'
+      - 'Erdos585/**'
+      - 'Erdos585.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/comparator.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # leanprover/comparator has no tag for Lean v4.37.0, so a commit is pinned.
+  COMPARATOR_COMMIT: 865edc14486c3388e9225daa971da8e157488c3e
+  # Last landrun tree with urfave/cli v2. Later trees consume the bare `--` that
+  # comparator passes to lean4export.
+  LANDRUN_COMMIT: 5ed4a3db3a4ad930d577215c6b9abaa19df7f99f
+  NANODA_COMMIT: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+
+jobs:
+  conformance:
+    name: build + axiom audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (Lean toolchain manager)
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain "$(cat lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch mathlib build cache
+        run: lake exe cache get
+
+      - name: Build project + comparator group
+        run: lake build Erdos585 Headline
+
+      - name: Axiom audit
+        run: comparator/check-conformance.sh
+
+  comparator:
+    name: leanprover/comparator (nanoda + Lean kernel)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain "$(cat lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch mathlib build cache
+        run: lake exe cache get
+
+      - name: Build project + comparator group
+        # With a pre-built .lake the comparator does not rebuild Solution.lean.
+        run: lake build Erdos585 Headline
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Build landrun and comparator (with lean4export)
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$(cat lean-toolchain)"
+          # Tools go under RUNNER_TEMP, away from this repository's comparator/.
+          git clone https://github.com/Zouuup/landrun "$RUNNER_TEMP/landrun"
+          ( cd "$RUNNER_TEMP/landrun" && git checkout "$LANDRUN_COMMIT" \
+              && go build -o landrun ./cmd/landrun )
+          echo "COMPARATOR_LANDRUN=$RUNNER_TEMP/landrun/landrun" >> "$GITHUB_ENV"
+
+          git clone https://github.com/leanprover/comparator "$RUNNER_TEMP/cmp"
+          cd "$RUNNER_TEMP/cmp"
+          git checkout "$COMPARATOR_COMMIT"
+          echo "$TOOLCHAIN" > lean-toolchain
+          # The first build fetches lean4export. It may fail in Export/Parse.lean on
+          # this Lean version; the patch below fixes that and the next build is strict.
+          lake build || true
+          PARSE=.lake/packages/lean4export/Export/Parse.lean
+          sed -i 's/Json\.Parser\.anyCore\.run line/Json.parse line/' "$PARSE"
+          grep -qF 'Json.parse line' "$PARSE"
+          lake build comparator lean4export
+          echo "COMPARATOR_BIN=$PWD/.lake/build/bin/comparator" >> "$GITHUB_ENV"
+          echo "COMPARATOR_LEAN4EXPORT=$PWD/.lake/packages/lean4export/.lake/build/bin/lean4export" >> "$GITHUB_ENV"
+
+      - name: Install Rust (for nanoda)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build nanoda
+        run: |
+          set -euo pipefail
+          git clone https://github.com/ammkrn/nanoda_lib "$RUNNER_TEMP/nanoda"
+          cd "$RUNNER_TEMP/nanoda"
+          git checkout "$NANODA_COMMIT"
+          cargo build --release
+          echo "COMPARATOR_NANODA=$PWD/target/release/nanoda_bin" >> "$GITHUB_ENV"
+
+      - name: Run comparator
+        run: |
+          set -euo pipefail
+          lake env "$COMPARATOR_BIN" comparator/Headline/config.json | tee "$RUNNER_TEMP/comparator.log"
+          grep -qF 'Your solution is okay!' "$RUNNER_TEMP/comparator.log"

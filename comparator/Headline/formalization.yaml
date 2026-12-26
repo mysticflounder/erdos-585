@@ -1,0 +1,110 @@
+# formalization.yaml (v0.3): metadata for this formalization.
+# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill.
+
+version: "v0.3"
+
+project:
+  name: "erdos-585"
+  authors: ["mysticflounder"]
+  license: "MIT"
+
+arxiv_categories: ["math.CO"]
+msc2020: ["05C35", "05C38", "05C80"]
+
+sources:
+  - title: "Erdős Problem #585"
+    authors: ["Thomas Bloom (site editor)"]
+    id: "https://www.erdosproblems.com/585"
+    type: "web page"
+    note: "Source of the question. This formalization proves a lower bound and does not determine f(n)."
+  - title: "Erdős 585: explicit lower constants, and a superlinear bound for nested cycles"
+    authors: ["mysticflounder"]
+    id: "proof.md in this repository"
+    type: "informal proof"
+    note: "Theorem 1 is formalized here. Theorem 2 is not."
+  - title: "Dense graphs without 3-regular subgraphs"
+    authors: ["L. Pyber", "V. Rödl", "E. Szemerédi"]
+    id: "J. Combin. Theory Ser. B 63 (1995), 41-54, doi:10.1006/jctb.1995.1004"
+    type: "article"
+    note: "The order n log log n of the lower bound. Cited from later papers; not read."
+  - title: "Regular subgraphs at every density"
+    authors: ["Debsoumya Chakraborti", "Oliver Janzer", "Abhishek Methuku", "Richard Montgomery"]
+    id: "arXiv:2411.11785"
+    type: "article"
+    note: "The random graph used here has the form of the one in its Section 5."
+  - title: "Edge-disjoint cycles with the same vertex set"
+    authors: ["Debsoumya Chakraborti", "Oliver Janzer", "Abhishek Methuku", "Richard Montgomery"]
+    id: "Adv. Math. 469 (2025), 110228, arXiv:2404.07190"
+    type: "article"
+    note: "Upper bound n (log n)^O(1). Context only."
+
+status:
+  scope: >
+    For r ≥ 3 and c < γ_r, bipartite graphs on N vertices with at least c N ln ln N edges
+    and no r-regular subgraph, for all large N; the lower limits
+    liminf f(N)/(N ln ln N) ≥ γ_4 > 3.2283 and, for k ≥ 2 cycles, the same with γ_{2k};
+    γ_{2k}/k² → 2; and f(N) ≥ 3.2283 N ln ln N for all large N. No hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  theorems:
+    - "Headline.existsUnique_isRoot"
+    - "Headline.erdos_585"
+    - "Headline.erdos_585_numeric"
+  main_results:
+    - declaration: "Erdos585.erdos_585"
+      file: "Erdos585/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: []
+    - declaration: "Erdos585.erdos_585_numeric"
+      file: "Erdos585/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/Headline/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      cost:
+        wall_time: "{{NEEDS_ADAM_INPUT}}"
+        spend_usd: "{{NEEDS_ADAM_INPUT}}"
+        hardware: "{{NEEDS_ADAM_INPUT}}"
+        tokens: "{{NEEDS_ADAM_INPUT}}"
+  notes: >
+    Claude agents wrote the informal proof, the supporting programs and the Lean code
+    in December 2026.
+
+fidelity:
+  divergences: >
+    None known in the statement of Theorem 1. The lower limits are taken in the extended
+    reals, so they are defined without a boundedness assumption. In the proof of Lemma 1
+    the edge sets are counted by 2^(|I| s) instead of (|I|+1)^(r s), and the vertex sets
+    T_i are summed directly. Theorem 2 of proof.md is not formalized.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >
+    One AI referee confirmed the informal proof (referee/0585-proof1.json). No human
+    peer review.
+
+alignment:
+  namespace: "Erdos585 (restated under Headline)"
+  statements:
+    - source: "proof.md, Theorem 1"
+      lean: "Erdos585.erdos_585"
+      module: "Erdos585.Main"
+      status: "proved"
+    - source: "proof.md, Theorem 1, bound for f in numerical form"
+      lean: "Erdos585.erdos_585_numeric"
+      module: "Erdos585.Main"
+      status: "proved"
+    - source: "proof.md, Theorem 2"
+      lean: ""
+      module: ""
+      status: "not formalized"
