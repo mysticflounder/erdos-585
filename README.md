@@ -216,6 +216,8 @@ cd paper && latexmk -pdf erdos-585.tex
 
 ## How to cite
 
+DOI (all versions): [10.5281/zenodo.25786940](https://doi.org/10.5281/zenodo.25786940).
+
 See [`CITATION.cff`](CITATION.cff). In BibTeX:
 
 ```bibtex
@@ -225,6 +227,7 @@ See [`CITATION.cff`](CITATION.cff). In BibTeX:
                   for {Erd\H{o}s} {Problem} 585},
   year         = {2026},
   version      = {1.0.0},
+  doi          = {10.5281/zenodo.25786940},
   howpublished = {\url{https://github.com/mysticflounder/erdos-585}},
   note         = {Paper and Lean formalization}
 }
