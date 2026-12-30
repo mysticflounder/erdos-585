@@ -7,7 +7,7 @@ edge-disjoint cycles with the same vertex set. **We do not determine f(n).**
 
 This repository holds a paper, a Lean 4 proof of the lower bound
 f(n) ≥ 3.2283 · n ln ln n for all large n, and a theorem on overlapping and nested
-cycles that has a paper proof only. The constant 3.2283 is not new to us: see
+cycles that has a paper proof only. We claim no priority for the constant 3.2283: see
 [Concurrent work](#concurrent-work).
 
 **Paper:** [`paper/erdos-585.pdf`](paper/erdos-585.pdf), source
