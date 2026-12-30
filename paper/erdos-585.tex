@@ -60,10 +60,10 @@ Problem~585 in Bloom's collection~\cite{Bloom585}. We do not determine \(f(n)\).
 \paragraph{Order of magnitude.} Pyber, R\"odl and Szemer\'edi~\cite{PRS1995} constructed
 \(n\)-vertex graphs with \(\Omega(n\log\log n)\) edges and no \(k\)-regular subgraph for any
 \(k\ge3\). Two edge-disjoint cycles on one vertex set form a \(4\)-regular subgraph, so
-\(f(n)=\Omega(n\log\log n)\); see the account in~\cite{CJMM2025}. We have not read~\cite{PRS1995}.
-According to a public record of it~\cite{Plasma}, the authors themselves state the application to
-two edge-disjoint cycles on one vertex set, in their concluding remarks. Chakraborti, Janzer,
-Methuku and Montgomery~\cite{CJMM2025} proved \(f(n)\le n(\log n)^{O(1)}\). Wang and
+\(f(n)=\Omega(n\log\log n)\). We have not read~\cite{PRS1995}. According to~\cite{CJMM2025}, its
+authors themselves used their construction to obtain this bound for two edge-disjoint cycles on one
+vertex set, and a public record of the paper~\cite{Plasma} places that remark in its concluding
+section. Chakraborti, Janzer, Methuku and Montgomery~\cite{CJMM2025} proved \(f(n)\le n(\log n)^{O(1)}\). Wang and
 Yu~\cite{WangYu2026} claim that \(f(n)=\Theta(n\log\log n)\) in an unrefereed preprint of
 21 December 2026. We have not verified their proof, and no theorem of this paper uses it.
 
@@ -71,14 +71,18 @@ For graphs without an \(r\)-regular subgraph, \(r\ge3\) fixed, the order \(n\log
 by Janzer and Sudakov~\cite{JS2023}. Chakraborti, Janzer, Methuku and
 Montgomery~\cite{CJMMdensity} determined the dependence on \(r\): for a suitable constant \(C\),
 average degree \(Cr^2\log\log n\) forces an \(r\)-regular subgraph, and there is \(c>0\) such that for
-\(3\le r\le\frac12\log n\) some \(n\)-vertex graph with average degree at least
-\(cr^2\log(\log n/r)\) has no \(r\)-regular subgraph. In particular the order \(k^2n\log\log n\) of
+\(3\le r\le\frac12\log_2 n\) some \(n\)-vertex graph with average degree at least
+\(cr^2\log_2(\log_2 n/r)\) has no \(r\)-regular subgraph. In particular the order \(k^2n\log\log n\) of
 the lower bound for \(k\) edge-disjoint cycles on one vertex set was known.
 
 \paragraph{Explicit constants.} Table~\ref{tab:constants} lists the explicit constants in lower
-bounds of order \(n\ln\ln n\) that we found. In addition, \cite[Proposition~5.1]{CJMMdensity} gives
-average degree at least \(\frac1{400}r^2\log(\log n/r)\) with no \(r\)-regular subgraph, only for
-\(r\) larger than an unspecified constant.
+bounds of order \(n\ln\ln n\) that we found, with two additions. First,
+\cite[Proposition~5.1]{CJMMdensity} gives a graph on between \(n\) and \(2n\) vertices with average
+degree at least \(\frac1{400}r^2\log_2(\log_2 n/r)\) and no \(r\)-regular subgraph, for
+\(c^{-1}\le r\le c\log_2 n\), where the constant \(c>0\) is not specified. Second, B.~Janzer,
+Steiner and Sudakov~\cite[Section~2]{JSS2026} remark that a construction with
+\(\frac1{10}\log\log n\) classes gives another proof of the theorem of~\cite{PRS1995}; the constant
+obtained in this way is smaller than those in the first two rows.
 
 \begin{table}[ht]
 \centering
@@ -102,8 +106,10 @@ not compile the three Lean developments.}
 \end{table}
 
 \paragraph{Concurrent work.} The public repository~\cite{Seijo2026}, created on 27 December 2026 and
-written by an AI system at the request of D.~Seijo, states Theorem~\ref{thm:constant} below for
-every \(r\ge3\), with the same constants and the same consequence for \(k\) cycles. It uses a random
+written by an AI system at the request of D.~Seijo, states the lower bounds of
+Theorem~\ref{thm:constant} below for every \(r\ge3\), with the same constants, and the same
+consequence for \(k\) cycles; of the growth \(\gamma_r=(\frac12+o(1))r^2\) it states the lower side.
+It uses a random
 bipartite graph of the same kind and a first-moment count of the same kind, and it states in
 addition an explicit range: \(f(n)>3n\ln\ln n\) whenever \(\ln\ln n\ge200\). We have read that
 proof but not audited it. We claim no priority for Theorem~\ref{thm:constant}. It is included here
@@ -116,18 +122,19 @@ forces two nested cycles (as reported in~\cite{CJMM2025}; we have not read~\cite
 Chen, Erd\H{o}s and Staton~\cite{CES1996} extended this to any fixed number of nested cycles,
 Fern\'andez, Kim, Kim and Liu~\cite{FKKL2022} obtained two nested cycles without geometric
 crossings, and Ning and Zeng~\cite{NingZeng2026} claim, in an unrefereed preprint, the exact
-threshold \(3n-6\) for two nested cycles. None of these statements bounds the ratio of the two
+threshold \(3n-6\), for \(n\ge6\), for two nested cycles. None of these statements bounds the ratio of the two
 lengths from below.
 
 Every edge of the inner cycle of a nested pair is a chord of the outer one. Johnson~\cite{Johnson2026}
 claims that for all \(D,\delta>0\) and all large \(n\) there are \(n\)-vertex graphs with at least
 \(Dn\) edges in which every cycle \(C\) has at most \(\delta|V(C)|\) chords. Kim~\cite{Kim2026}
 claims that for each fixed \(c>0\) the largest number of edges of an \(n\)-vertex graph with no
-cycle \(C\) having at least \(c|C|\) chords is \((1+o(1))\,n\,\alpha(n)/\log\alpha(n)\), where
-\(\alpha\) is the inverse Ackermann function. Both preprints are unrefereed. Conditional on either
-of them, a linear number of edges does not force a nested pair with \(|V(C_1)|\ge\theta|V(C_2)|\),
-for any fixed \(\theta>0\). Both concern edge numbers \(o(n\ln\ln n)\), and neither gives
-Theorem~\ref{thm:nested}.
+cycle \(C\) having at least \(c|C|\) chords is \((1+o(1))\,n\,\alpha(n)/\log_2\alpha(n)\), where
+\(\alpha\) is the inverse Ackermann function; for \(c=1\), X.~Wang~\cite{Wang2026} had claimed this
+order of magnitude on 17 December 2026. These three preprints are unrefereed. Conditional on the
+statement of Johnson or of Kim, a linear number of edges does not force a nested pair with
+\(|V(C_1)|\ge\theta|V(C_2)|\), for any fixed \(\theta>0\). For a fixed chord ratio these statements
+concern edge numbers \(o(n\ln\ln n)\), and none of them gives Theorem~\ref{thm:nested}.
 
 \paragraph{Small \(n\).} The bounds of this paper are asymptotic and come with no explicit threshold
 for \(n\). Exact values of \(f(n)\) for small \(n\) are recorded in~\cite{OEIS}, and
@@ -188,8 +195,8 @@ and Yu~\cite{WangYu2026}, \(f_\theta(N)\) has order \(N\ln\ln N\) for each fixed
 
 (ii) The overview section of~\cite{CJMM2025} first considers the approximate question of finding,
 in a graph with \(n(\log n)^{C}\) edges, edge-disjoint cycles whose vertex sets have symmetric
-difference \(o(|C_i|)\). By Theorem~\ref{thm:nested}(a), in the graphs there with \(c\,n\ln\ln n\)
-edges,
+difference \(o(|C_i|)\). By Theorem~\ref{thm:nested}(a), in the graphs of that theorem, which have
+at least \(c\,n\ln\ln n\) edges,
 \(|V(C_1)\mathbin{\triangle}V(C_2)|\ge(1/4-2\varepsilon)(|V(C_1)|+|V(C_2)|)\) for all edge-disjoint
 cycles. So for \(\varepsilon<1/8\) the approximate conclusion is not forced by that number of edges.
 \end{remark}
@@ -498,14 +505,19 @@ everything said about other work.
 
 The arguments, the programs and the Lean code were written in December 2026 by AI agents (Anthropic
 Claude models, among them \texttt{claude-opus-5-6}) working under the author's direction, and this
-text was written on 29 December 2026 by an AI agent (\texttt{claude-sonnet-5-6}). The checks are:
+text was written on 29 December 2026 by an AI agent (\texttt{claude-sonnet-5-6}). On the same day
+another AI agent (\texttt{claude-sonnet-5-6}), which had written neither the proofs nor the text,
+audited the paper: it rederived the proofs, compared Theorem~\ref{thm:constant} with the statements
+of \texttt{Challenge.lean}, and checked the references against the sources that it could open. It
+found no error in the theorems or their proofs; it corrected statements about other work. The checks
+are:
 
 \begin{itemize}
 \item Theorem~\ref{thm:constant}: the Lean kernel, and the comparator run described in
 Section~\ref{sec:lean}.
 \item Theorem~\ref{thm:nested}: no formal proof. One AI referee, of the same model family as the
-author of the proof, checked an earlier write-up line by line and found no gap, and the agent that
-wrote this text rederived each step. Two programs in the directory \texttt{checks/} test the finite
+author of the proof, checked an earlier write-up line by line and found no gap, and both the agent
+that wrote this text and the auditor rederived each step. Two programs in the directory \texttt{checks/} test the finite
 identities and inequalities on small random instances; they do not test the asymptotic statement.
 \end{itemize}
 
@@ -581,6 +593,13 @@ Resolution of the Erd\H{o}s--Sauer problem on regular subgraphs,
 \href{https://doi.org/10.1017/fmp.2023.19}{doi:10.1017/fmp.2023.19};
 \href{https://arxiv.org/abs/2204.12455}{arXiv:2204.12455}.
 
+\bibitem{JSS2026}
+B.~Janzer, R.~Steiner and B.~Sudakov,
+Chromatic number and regular subgraphs,
+\emph{Bull. Lond. Math. Soc.} \textbf{58} (2026), e70262,
+\href{https://doi.org/10.1112/blms.70262}{doi:10.1112/blms.70262};
+\href{https://arxiv.org/abs/2410.02437}{arXiv:2410.02437}.
+
 \bibitem{Johnson2026}
 J.~Johnson,
 \emph{Graphs of unbounded average degree with arbitrarily small chord ratios},
@@ -638,6 +657,11 @@ Dense graphs without 3-regular subgraphs,
 \texttt{palmentropyc/erdos-585},
 \emph{Erd\H{o}s problem 585: an explicit constant in the lower bound \(n\log\log n\)},
 \url{https://github.com/palmentropyc/erdos-585}, commit \texttt{a776c7101a81}, 27 December 2026.
+
+\bibitem{Wang2026}
+X.~Wang,
+\emph{Cycles with many chords: an inverse Ackermann bound},
+preprint, 17 December 2026, \href{https://arxiv.org/abs/2612.28629}{arXiv:2612.28629}.
 
 \bibitem{WangYu2026}
 X.~Wang and G.~Yu,

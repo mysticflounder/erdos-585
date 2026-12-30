@@ -48,7 +48,7 @@ which any two edge-disjoint cycles `C1`, `C2` satisfy
 - (a) `|V(C1) ∩ V(C2)| <= (3/8 + eps)(|V(C1)| + |V(C2)|)`;
 - (b) if `V(C1) ⊆ V(C2)`, then `|V(C1)| <= (1/3 + eps)|V(C2)|`.
 
-Context for (b): `O(N)` edges force two edge-disjoint cycles with
+Context for (b): some linear number of edges forces two edge-disjoint cycles with
 `V(C1) ⊆ V(C2)` (Bollobás 1978, as cited in arXiv:2404.07190). By (b), if one also asks for
 `|V(C1)| >= theta |V(C2)|` with a fixed `theta > 1/3`, a linear number of edges is
 not enough.

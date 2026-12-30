@@ -21,9 +21,10 @@ cycles that has a paper proof only. The constant 3.2283 is not new to us: see
   [doi:10.1006/jctb.1995.1004](https://doi.org/10.1006/jctb.1995.1004)) constructed graphs
   with order n log log n edges and no k-regular subgraph for any k ≥ 3. Two edge-disjoint
   cycles on one vertex set form a 4-regular subgraph, so f(n) ≥ c · n log log n. We have not
-  read this paper. A [public record of it](https://github.com/plasma-ai/erdos) reports that
-  its concluding remarks (p. 53) state the application to two edge-disjoint cycles on one
-  vertex set.
+  read this paper. The introduction of Chakraborti et al. (next item) says that its authors
+  themselves obtained this bound for two edge-disjoint cycles on one vertex set, and a
+  [public record of the paper](https://github.com/plasma-ai/erdos) places the remark in its
+  concluding section (p. 53).
 - D. Chakraborti, O. Janzer, A. Methuku and R. Montgomery, *Edge-disjoint cycles with the
   same vertex set*, Adv. Math. 469 (2025), 110228
   ([arXiv:2404.07190](https://arxiv.org/abs/2404.07190)): f(n) ≤ n (log n)^O(1).
@@ -41,8 +42,8 @@ cycles that has a paper proof only. The constant 3.2283 is not new to us: see
 [palmentropyc/erdos-585](https://github.com/palmentropyc/erdos-585) (27 December 2026;
 written by an AI system, with no human check) states our Theorem 1 for every r ≥ 3, with
 the same constants, including 3.2283, and the same bound for k cycles, using the same kind
-of random graph and count. It also gives an explicit range that we do not have:
-f(n) > 3 n ln ln n once ln ln n ≥ 200. We have read its proof but not audited it.
+of random graph and count (of the growth γ_r = (1/2 + o(1)) r² it states the lower side).
+It also gives an explicit range that we do not have: f(n) > 3 n ln ln n once ln ln n ≥ 200. We have read its proof but not audited it.
 **We claim no priority for Theorem 1.**
 
 ### Explicit constants found elsewhere
@@ -58,8 +59,11 @@ Lower bounds of the form c · n ln ln n edges. We did not compile the Lean devel
 | 1/30 | [dumbjack/erdos-585-lower-bound-lean](https://github.com/dumbjack/erdos-585-lower-bound-lean), Lean | 27 December 2026 |
 | 3.2283 | [palmentropyc/erdos-585](https://github.com/palmentropyc/erdos-585), paper proof | 27 December 2026 |
 
-arXiv:2411.11785, Proposition 5.1, also has an explicit constant, average degree
-(1/400) r² log(log n / r), only for r above an unspecified constant.
+Two further statements are not in the table. arXiv:2411.11785, Proposition 5.1, has average
+degree (1/400) r² log₂(log₂ n / r), for c⁻¹ ≤ r ≤ c log₂ n with c > 0 not specified. B. Janzer,
+R. Steiner and B. Sudakov ([arXiv:2410.02437](https://arxiv.org/abs/2410.02437), Section 2)
+reprove the 1995 theorem with (1/10) log log n classes, which gives a smaller constant than the
+first two rows.
 
 ### Nested cycles
 
@@ -73,8 +77,10 @@ edges forces a cycle C with at least c|C| chords, for any fixed c > 0:
 J. Johnson ([Zenodo 25123338](https://doi.org/10.5281/zenodo.25123338), 12 December 2026)
 and J. Kim ([arXiv:2612.43242](https://arxiv.org/abs/2612.43242), 27 December 2026).
 Conditional on either, a linear number of edges does not force a nested pair with
-|V(C₁)| ≥ θ|V(C₂)|, for any fixed θ > 0. Their graphs have o(n ln ln n) edges, so neither
-gives Theorem 2.
+|V(C₁)| ≥ θ|V(C₂)|, for any fixed θ > 0. For the case c = 1, X. Wang
+([arXiv:2612.28629](https://arxiv.org/abs/2612.28629), 17 December 2026, not refereed) also
+claims a superlinear lower bound. For fixed c these claims concern o(n ln ln n) edges, so
+none of them gives Theorem 2.
 
 ### Small n
 
@@ -202,6 +208,10 @@ cd paper && latexmk -pdf erdos-585.tex
 - Theorem 2 has no formal proof. One AI referee of the same model family as the author of
   the proof checked it line by line and found no gap, and the agent that wrote the paper
   rederived each step.
+- A further AI agent (claude-sonnet-5-6), which had written neither the proofs nor the paper,
+  audited the paper on 29 December 2026: it rederived the proofs of both theorems, compared
+  Theorem 1 with `Challenge.lean`, and checked the references against the sources it could
+  open. It found no error in the theorems or proofs; it corrected statements about other work.
 - No human mathematician has peer-reviewed this work.
 
 ## How to cite

@@ -23,7 +23,8 @@ Theorem 2 of the paper (overlapping and nested cycles, parts (a) and (b)) is not
 
 STATUS: complete; every declaration is proved, with no `sorry`, no added axiom and no external
 hypothesis. In Lemma 1 the sets `E'` are counted by `2^(|I| s)` instead of `(|I|+1)^(r s)`, and the
-sets `T_i` are summed directly; the statement is the one of the paper.
+sets `T_i` are summed directly. The paper shows that an outcome is good with probability `1 - o(1)`;
+`exists_good` states only that a good outcome exists for large `n`.
 -/
 
 open Filter Topology Finset
