@@ -68,8 +68,8 @@ nested pair (B. Bollobás 1978, as reported in arXiv:2404.07190; extensions by C
 and Staton 1996 and by Fernández, Kim, Kim and Liu 2022). None of these bounds the ratio of
 the two lengths from below.
 
-Every edge of C₁ is a chord of C₂. Two unrefereed preprints claim that far more than
-linearly many edges are needed to force many chords relative to the length:
+Every edge of C₁ is a chord of C₂. Two unrefereed preprints claim that no linear number of
+edges forces a cycle C with at least c|C| chords, for any fixed c > 0:
 J. Johnson ([Zenodo 25123338](https://doi.org/10.5281/zenodo.25123338), 12 December 2026)
 and J. Kim ([arXiv:2612.43242](https://arxiv.org/abs/2612.43242), 27 December 2026).
 Conditional on either, a linear number of edges does not force a nested pair with
