@@ -1,11 +1,10 @@
 # formalization.yaml (v0.3): metadata for this formalization.
-# {{NEEDS_ADAM_INPUT}} marks values that only the project owner can fill.
 
 version: "v0.3"
 
 project:
   name: "erdos-585"
-  authors: ["mysticflounder"]
+  authors: ["Adam McKenna"]
   license: "MIT"
 
 arxiv_categories: ["math.CO"]
@@ -17,11 +16,16 @@ sources:
     id: "https://www.erdosproblems.com/585"
     type: "web page"
     note: "Source of the question. This formalization proves a lower bound and does not determine f(n)."
-  - title: "Erdős 585: explicit lower constants, and a superlinear bound for nested cycles"
-    authors: ["mysticflounder"]
-    id: "proof.md in this repository"
-    type: "informal proof"
-    note: "Theorem 1 is formalized here. Theorem 2 is not."
+  - title: "Overlapping and nested edge-disjoint cycles, with a formalized lower bound for Erdős Problem 585 (paper/erdos-585.pdf)"
+    authors: ["Adam McKenna"]
+    id: "paper/erdos-585.tex in this repository"
+    type: "unrefereed manuscript, written by AI agents"
+    note: "Theorem 1 is formalized here. Theorem 2 is not. proof.md is the working note that the Lean comments follow."
+  - title: "Erdős problem 585: an explicit constant in the lower bound n log log n"
+    authors: ["palmentropyc (repository owner)"]
+    id: "https://github.com/palmentropyc/erdos-585"
+    type: "web page"
+    note: "Concurrent work, 27 December 2026. States Theorem 1 with the same constants."
   - title: "Dense graphs without 3-regular subgraphs"
     authors: ["L. Pyber", "V. Rödl", "E. Szemerédi"]
     id: "J. Combin. Theory Ser. B 63 (1995), 41-54, doi:10.1006/jctb.1995.1004"
@@ -71,40 +75,41 @@ automation:
       models: ["claude-opus-5-6"]
       framework: "Claude Code"
       cost:
-        wall_time: "{{NEEDS_ADAM_INPUT}}"
-        spend_usd: "{{NEEDS_ADAM_INPUT}}"
-        hardware: "{{NEEDS_ADAM_INPUT}}"
-        tokens: "{{NEEDS_ADAM_INPUT}}"
+        wall_time: "not recorded"
+        spend_usd: "not recorded"
+        hardware: "not recorded; CI runs on GitHub Actions ubuntu-latest"
+        tokens: "not recorded"
   notes: >
-    Claude agents wrote the informal proof, the supporting programs and the Lean code
-    in December 2026.
+    Claude agents wrote the informal proof, the check programs and the Lean code in
+    December 2026. The paper was written on 2026-12-29 (claude-sonnet-5-6).
 
 fidelity:
   divergences: >
     None known in the statement of Theorem 1. The lower limits are taken in the extended
     reals, so they are defined without a boundedness assumption. In the proof of Lemma 1
     the edge sets are counted by 2^(|I| s) instead of (|I|+1)^(r s), and the vertex sets
-    T_i are summed directly. Theorem 2 of proof.md is not formalized.
+    T_i are summed directly. The growth of gamma_r appears in the headline statements only as
+    gamma_{2k}/k^2 -> 2. Theorem 2 of the paper is not formalized.
 
 review:
   status: "self-assessed"
   reviewers: []
   notes: >
-    One AI referee confirmed the informal proof (referee/0585-proof1.json). No human
+    One AI referee checked the informal proof line by line and found no gap. No human
     peer review.
 
 alignment:
   namespace: "Erdos585 (restated under Headline)"
   statements:
-    - source: "proof.md, Theorem 1"
+    - source: "Paper, Theorem 1"
       lean: "Erdos585.erdos_585"
       module: "Erdos585.Main"
       status: "proved"
-    - source: "proof.md, Theorem 1, bound for f in numerical form"
+    - source: "Paper, Theorem 1, bound for f in numerical form"
       lean: "Erdos585.erdos_585_numeric"
       module: "Erdos585.Main"
       status: "proved"
-    - source: "proof.md, Theorem 2"
+    - source: "Paper, Theorem 2"
       lean: ""
       module: ""
       status: "not formalized"

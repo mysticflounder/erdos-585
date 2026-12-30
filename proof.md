@@ -1,16 +1,24 @@
-# Erdős 585: explicit lower constants, and a superlinear bound for nested cycles
+# Erdős 585: explicit lower constants, and overlapping and nested cycles
 
-Label: `PROVEN (1 referee report, all confirmed: referee/0585-proof1.json)`. Logarithms are natural. The construction has
-the form of the one in Section 5 of Chakraborti, Janzer, Methuku and Montgomery, *Regular
-subgraphs at every density* (arXiv:2411.11785), which they describe as a modification of the
-construction of Pyber, Rödl and Szemerédi (J. Combin. Theory Ser. B 63 (1995), 41-54): a random
-bipartite graph with level sizes `n/D_i`, `ln D_i` in geometric progression. Known from there
-(Proposition 1.6): some `n`-vertex graph with average degree at least
-`c r^2 log(log n / r)` has no `r`-regular subgraph, with `c > 0` not specified; so the order
-`k^2` below is not new. Their Proposition 5.1 has average degree at least
-`(1/400) r^2 log(log n / r)`, for `r` above a large constant. New here, as far as we know: the
-constant `gamma_r`, and Theorem 2. The 1995 paper was not opened. The proof is
-self-contained.
+This is the working note that the Lean code follows. The reference version, with the
+bibliography and the discussion of other work, is [`paper/erdos-585.pdf`](paper/erdos-585.pdf).
+Logarithms are natural.
+
+The construction has the form of the one in Section 5 of Chakraborti, Janzer, Methuku and
+Montgomery, *Regular subgraphs at every density* (arXiv:2411.11785), which they describe as a
+modification of the construction of Pyber, Rödl and Szemerédi (J. Combin. Theory Ser. B 63
+(1995), 41-54): a random bipartite graph with level sizes `n/D_i`, `ln D_i` in geometric
+progression. Known from there (Proposition 1.6): for `3 <= r <= (1/2) log n` some `n`-vertex
+graph with average degree at least `c r^2 log(log n / r)` has no `r`-regular subgraph, with
+`c > 0` not specified; so the order `k^2` below is not new. Their Proposition 5.1 has average
+degree at least `(1/400) r^2 log(log n / r)`, for `r` above a large constant.
+
+Theorem 1, with the same constants `gamma_r`, is also stated in
+https://github.com/palmentropyc/erdos-585 (27 December 2026); no priority is claimed for it
+here. Theorem 2 was found in no other source (search of 29 December 2026). The 1995 paper was
+not opened. The proof is self-contained.
+
+Status: PROVEN (checked by AI agents; Theorem 1 also checked in Lean; no human review).
 
 ## Statements
 
@@ -215,8 +223,10 @@ Section 3, with a constant that depends only on the parameters. ∎
   `theta in (1/3, 1]` the maximum number of edges without edge-disjoint cycles
   `V(C1) ⊆ V(C2)`, `|V(C1)| >= theta|V(C2)|`, has order `N ln ln N`: the lower bound is
   Theorem 2(b), and the upper bound is the case `theta = 1`.
-- Open here: whether some fixed `theta > 0` allows a linear bound.
-  Note added 26 December 2026: J. Johnson (doi:10.5281/zenodo.25123338, 12 December 2026,
-  unrefereed) claims that for all `D` and `delta > 0` there are graphs with at least `D N`
-  edges in which every cycle `C` has at most `delta |V(C)|` chords. Every edge of `C1` is a chord
-  of `C2`, so, conditional on that theorem, no fixed `theta > 0` allows a linear bound.
+- Whether some fixed `theta > 0` allows a linear bound: J. Johnson
+  (doi:10.5281/zenodo.25123338, 12 December 2026) claims that for all `D` and `delta > 0` there
+  are graphs with at least `D N` edges in which every cycle `C` has at most `delta |V(C)|`
+  chords, and J. Kim (arXiv:2612.43242, 27 December 2026) claims that for each fixed `c > 0`
+  the maximum number of edges with no cycle `C` having `c |C|` or more chords is
+  superlinear. Every edge of `C1` is a chord of `C2`, so both theorems, if correct, answer the
+  question in the negative. Both preprints are unrefereed.

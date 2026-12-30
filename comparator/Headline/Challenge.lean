@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 mysticflounder. Released under the MIT license as described in the file LICENSE.
+Copyright (c) 2026 Adam McKenna. Released under the MIT license as described in the file LICENSE.
 -/
 import Mathlib
 

@@ -24,8 +24,8 @@ There is one group, [`Headline/`](Headline/):
 A reader has to check only `Challenge.lean`: that its definitions
 (`HasRegularSubgraph`, `HasEdgeDisjointCycles`, `maxEdges`, `f`, `IsRoot`, `uRoot`,
 `gammaConst`) and its three statements say what the README says. The first theorem shows
-that `uRoot r` is the root it is meant to be. Theorem 2 of `proof.md` (nested cycles) is
-not formalized and is not in the gate.
+that `uRoot r` is the root it is meant to be. Theorem 2 of the paper (overlapping and
+nested cycles) is not formalized and is not in the gate.
 
 ## Quick check
 
@@ -72,9 +72,6 @@ COMPARATOR_LEAN4EXPORT="$TOOLS/cmp/.lake/packages/lean4export/.lake/build/bin/le
 COMPARATOR_NANODA="$TOOLS/nanoda/target/release/nanoda_bin" \
   lake env "$TOOLS/cmp/.lake/build/bin/comparator" comparator/Headline/config.json
 ```
-
-On 26 December 2026 this run succeeded locally (macOS, `fake-landrun.sh`, nanoda built
-from the commit above).
 
 `fake-landrun.sh` runs without a sandbox and is meant for systems without
 [landrun](https://github.com/Zouuup/landrun), such as macOS. The workflow

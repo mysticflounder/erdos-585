@@ -4,7 +4,9 @@ import Mathlib
 # Erdős Problem 585: an explicit lower constant
 
 Let `f(N)` be the maximum number of edges of an `N`-vertex graph that does not contain two
-edge-disjoint cycles with the same vertex set. This file formalizes Theorem 1 of `proof.md`:
+edge-disjoint cycles with the same vertex set. This file formalizes Theorem 1 of
+`paper/erdos-585.tex` (also Theorem 1 of `proof.md`, the working note whose section and equation
+numbers the comments below follow):
 
 * for `r ≥ 3` and `c < γ_r`, for all large `N` there is a bipartite graph on `N` vertices with at
   least `c N ln ln N` edges and no `r`-regular subgraph;
@@ -17,11 +19,11 @@ Here `γ_r = 1 / ln (1 / u_r)`, where `u_r ∈ (0,1)` is the root of
 
 This is a **lower** bound for `f`; no upper bound is claimed.
 There is no external hypothesis: the informal proof is self-contained.
-Theorem 2 of `proof.md` (nested cycles, parts (a) and (b)) is not stated here.
+Theorem 2 of the paper (overlapping and nested cycles, parts (a) and (b)) is not stated here.
 
 STATUS: complete; every declaration is proved, with no `sorry`, no added axiom and no external
 hypothesis. In Lemma 1 the sets `E'` are counted by `2^(|I| s)` instead of `(|I|+1)^(r s)`, and the
-sets `T_i` are summed directly; the statement is the one of `proof.md`.
+sets `T_i` are summed directly; the statement is the one of the paper.
 -/
 
 open Filter Topology Finset

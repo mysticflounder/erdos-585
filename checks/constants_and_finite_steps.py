@@ -2,6 +2,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy","scipy","networkx"]
 # ///
+"""Finite checks for paper/erdos-585.tex. They do not test the asymptotic statements.
+
+1. the constants gamma_r; 2. the union bound of the random lemma on tiny instances;
+3. the linear programs behind Theorem 1 and Theorem 2(b); 4. the counting identities of
+Theorem 2 on random pairs of edge-disjoint cycles.
+
+Run: uv run checks/constants_and_finite_steps.py
+"""
 import itertools, math, random
 import numpy as np
 from fractions import Fraction as F

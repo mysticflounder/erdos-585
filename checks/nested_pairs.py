@@ -2,7 +2,12 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-# nested edge-disjoint pairs C1 subset C2 (incl. equal vertex sets) in small level graphs; checks (7) and the step of Theorem 2(b)
+"""Finite check for paper/erdos-585.tex, Theorem 2(b): random nested edge-disjoint pairs C1, C2
+(including equal vertex sets) in small level graphs satisfy the identity for sum(m_i - t_i) and
+the per-level inequalities used in the proof.
+
+Run: uv run checks/nested_pairs.py
+"""
 import random
 rng=random.Random(7)
 def cyc(adj,allowed,L,budget=4000):

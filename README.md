@@ -1,22 +1,93 @@
-# Erdős Problem #585: liminf f(n)/(n ln ln n) ≥ 3.2283 for graphs without two edge-disjoint cycles on one vertex set
-
-Let f(n) be the largest number of edges of an n-vertex graph that does not contain two
-edge-disjoint cycles with the same vertex set. We give an explicit constant in the
-lower bound of order n log log n: f(n) ≥ 3.2283 · n ln ln n for all large n. This is
-proved in Lean 4 with no hypotheses. A second theorem, proved on paper only, shows that
-c · n ln ln n edges do not force two edge-disjoint cycles with nested vertex sets of
-nearly equal size.
+# Erdős Problem #585: two edge-disjoint cycles on one vertex set
 
 Problem page: https://www.erdosproblems.com/585
 
-## The problem
+Let f(n) be the largest number of edges of an n-vertex graph that does not contain two
+edge-disjoint cycles with the same vertex set. **We do not determine f(n).**
 
-What is the maximum number of edges that a graph on n vertices can have if it does not
-contain two edge-disjoint cycles with the same vertex set?
+This repository holds a paper, a Lean 4 proof of the lower bound
+f(n) ≥ 3.2283 · n ln ln n for all large n, and a theorem on overlapping and nested
+cycles that has a paper proof only. The constant 3.2283 is not new to us: see
+[Concurrent work](#concurrent-work).
 
-**We do not determine f(n).** This repository contains lower bounds only.
+**Paper:** [`paper/erdos-585.pdf`](paper/erdos-585.pdf), source
+[`paper/erdos-585.tex`](paper/erdos-585.tex).
 
-## Results
+## Prior and concurrent work
+
+### Order of magnitude
+
+- L. Pyber, V. Rödl and E. Szemerédi (J. Combin. Theory Ser. B 63 (1995), 41–54,
+  [doi:10.1006/jctb.1995.1004](https://doi.org/10.1006/jctb.1995.1004)) constructed graphs
+  with order n log log n edges and no k-regular subgraph for any k ≥ 3. Two edge-disjoint
+  cycles on one vertex set form a 4-regular subgraph, so f(n) ≥ c · n log log n. We have not
+  read this paper. A [public record of it](https://github.com/plasma-ai/erdos) reports that
+  its concluding remarks (p. 53) state the application to two edge-disjoint cycles on one
+  vertex set.
+- D. Chakraborti, O. Janzer, A. Methuku and R. Montgomery, *Edge-disjoint cycles with the
+  same vertex set*, Adv. Math. 469 (2025), 110228
+  ([arXiv:2404.07190](https://arxiv.org/abs/2404.07190)): f(n) ≤ n (log n)^O(1).
+- X. Wang and G. Yu, [hexagon:2612.05410v1](https://hexagonmath.org/2612.05410v1)
+  (21 December 2026, not refereed): claim f(n) = Θ(n log log n). We have not verified their
+  proof, and no theorem here uses it.
+- For graphs with no r-regular subgraph, r fixed, the order n log log n is exact
+  (O. Janzer and B. Sudakov, Forum Math. Pi 11 (2023), e19). The dependence r² is in
+  D. Chakraborti et al., *Regular subgraphs at every density*
+  ([arXiv:2411.11785](https://arxiv.org/abs/2411.11785), November 2024). So the order k²
+  for k cycles was known.
+
+### Concurrent work
+
+[palmentropyc/erdos-585](https://github.com/palmentropyc/erdos-585) (27 December 2026;
+written by an AI system, with no human check) states our Theorem 1 for every r ≥ 3, with
+the same constants, including 3.2283, and the same bound for k cycles, using the same kind
+of random graph and count. It also gives an explicit range that we do not have:
+f(n) > 3 n ln ln n once ln ln n ≥ 200. We have read its proof but not audited it.
+**We claim no priority for Theorem 1.**
+
+### Explicit constants found elsewhere
+
+Lower bounds of the form c · n ln ln n edges. We did not compile the Lean developments.
+
+| c | Source | Date |
+|---|---|---|
+| about 0.217 | the 1995 construction; computed by us from the description in the public record above | 1995 |
+| about 0.361 | the sketch of that construction in [arXiv:2204.12455](https://arxiv.org/abs/2204.12455), Section 2; computed by us, no constant is claimed there | April 2022 |
+| 1/60 | [plby/lean-proofs](https://github.com/plby/lean-proofs), `ErdosProblems/Erdos182/Lower.lean`, Lean | 17 August 2026 |
+| 1/28 | [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents), Lean | 2 December 2026 |
+| 1/30 | [dumbjack/erdos-585-lower-bound-lean](https://github.com/dumbjack/erdos-585-lower-bound-lean), Lean | 27 December 2026 |
+| 3.2283 | [palmentropyc/erdos-585](https://github.com/palmentropyc/erdos-585), paper proof | 27 December 2026 |
+
+arXiv:2411.11785, Proposition 5.1, also has an explicit constant, average degree
+(1/400) r² log(log n / r), only for r above an unspecified constant.
+
+### Nested cycles
+
+Edge-disjoint cycles C₁, C₂ are nested if V(C₁) ⊆ V(C₂). A linear number of edges forces a
+nested pair (B. Bollobás 1978, as reported in arXiv:2404.07190; extensions by Chen, Erdős
+and Staton 1996 and by Fernández, Kim, Kim and Liu 2022). None of these bounds the ratio of
+the two lengths from below.
+
+Every edge of C₁ is a chord of C₂. Two unrefereed preprints claim that far more than
+linearly many edges are needed to force many chords relative to the length:
+J. Johnson ([Zenodo 25123338](https://doi.org/10.5281/zenodo.25123338), 12 December 2026)
+and J. Kim ([arXiv:2612.43242](https://arxiv.org/abs/2612.43242), 27 December 2026).
+Conditional on either, a linear number of edges does not force a nested pair with
+|V(C₁)| ≥ θ|V(C₂)|, for any fixed θ > 0. Their graphs have o(n ln ln n) edges, so neither
+gives Theorem 2.
+
+### Small n
+
+The bounds here are asymptotic. Related finite work: exact values in
+[OEIS A402994](https://oeis.org/A402994); A. Albayrak, explicit constructions
+([Zenodo 24736092](https://doi.org/10.5281/zenodo.24736092), first version 1 December 2026);
+[PanoramicaSystems/erdos585-order17](https://github.com/PanoramicaSystems/erdos585-order17)
+(23 December, claims f(17) = 58);
+[Aleznox/erdos-585](https://github.com/Aleznox/erdos-585) (24 December, f(18) ≥ 62);
+[rolottr/erdos-585-explicit-lower-bounds](https://github.com/rolottr/erdos-585-explicit-lower-bounds)
+(25 December).
+
+## Results in this repository
 
 Logarithms are natural. For r ≥ 3 let u_r be the unique u in (0,1) with
 
@@ -24,98 +95,46 @@ Logarithms are natural. For r ≥ 3 let u_r be the unique u in (0,1) with
 1 + u + u² + ⋯ + u^(r-1) = r(r-2)/(r-1),
 ```
 
-and let γ_r = 1/ln(1/u_r). Numerically, γ_3 = 0.99497…, γ_4 = 3.22831…, γ_6 = 10.588….
+and let γ_r = 1/ln(1/u_r). Numerically, γ_3 = 0.99497…, γ_4 = 3.22831…, γ_6 = 10.58799….
 
-**Theorem 1** (proved in Lean). Let r ≥ 3. For every c < γ_r and all large n there is a
-bipartite graph on n vertices with at least c · n ln ln n edges and no r-regular
-subgraph. Therefore
+**Theorem 1** (PROVEN; checked in Lean; also stated by palmentropyc/erdos-585).
+Let r ≥ 3. For every c < γ_r and all large n there is a bipartite graph on n vertices with
+at least c · n ln ln n edges and no r-regular subgraph. Therefore
 
 ```text
 liminf f(n)/(n ln ln n) ≥ γ_4 > 3.2283.
 ```
 
-For k ≥ 2 pairwise edge-disjoint cycles with a common vertex set the same bound holds
-with γ_{2k} in place of γ_4, and γ_{2k} = (2 + o(1)) k² as k → ∞.
+For k ≥ 2 pairwise edge-disjoint cycles with a common vertex set the same bound holds with
+γ_{2k} in place of γ_4, and γ_{2k} = (2 + o(1)) k².
 
-**Theorem 2** (in [`proof.md`](proof.md), not formalized). For every ε > 0 there is c > 0
+**Theorem 2** (PROVEN on paper, AI-checked; not formalized). For every ε > 0 there is c > 0
 such that for all large n there is a bipartite graph on n vertices with at least
 c · n ln ln n edges in which any two edge-disjoint cycles C₁, C₂ satisfy
 
 - (a) |V(C₁) ∩ V(C₂)| ≤ (3/8 + ε)(|V(C₁)| + |V(C₂)|);
 - (b) if V(C₁) ⊆ V(C₂), then |V(C₁)| ≤ (1/3 + ε)|V(C₂)|.
 
-Both proofs count configurations in a random bipartite graph. For Theorem 1 the link to
-the problem is that the union of k edge-disjoint cycles on one vertex set is a
-2k-regular subgraph.
+So for every θ > 1/3, c(θ) · n ln ln n edges do not force a nested pair with
+|V(C₁)| ≥ θ|V(C₂)|. For θ in (1/3, 1] the largest number of edges without such a pair has
+order n ln ln n, conditional on the upper bound of Wang and Yu. For θ ≤ 1/3 the order is
+open.
 
-## What is new and earlier work
+Here PROVEN means a proof that passed an AI audit. No human mathematician has reviewed
+either theorem.
 
-**The order of the lower bound was known.**
-
-- L. Pyber, V. Rödl and E. Szemerédi, *Dense graphs without 3-regular subgraphs*,
-  J. Combin. Theory Ser. B 63 (1995), 41–54, proved f(n) ≥ c · n log log n for some
-  c > 0. We could not get this paper. The papers below quote it without a value for c. A
-  secondhand summary reports that the construction has (1/2) n log₁₀ log₁₀ n edges on
-  fewer than 2n vertices. That would give a constant of about 0.1 for natural
-  logarithms, above the 1/28 in the table and far below 3.2283. We have not checked this
-  against the paper.
-- D. Chakraborti, O. Janzer, A. Methuku and R. Montgomery, *Regular subgraphs at every
-  density*, [arXiv:2411.11785](https://arxiv.org/abs/2411.11785) (November 2024),
-  Proposition 1.6, construct graphs of average degree at least c · r² log(log n / r) with
-  no r-regular subgraph, with c > 0 not specified (logarithms to
-  base 2 there). So the order k² for k cycles was known
-  too. Our random graph has the form of theirs, which they describe as a modification of
-  the construction of Pyber, Rödl and Szemerédi.
-
-**Explicit constants before this work**, in the sources that we read:
-
-| Lower bound, for large n | Source | Date |
-|---|---|---|
-| average degree (1/400) r² log(log n / r) with no r-regular subgraph, only for r above a large constant (logarithms to base 2) | arXiv:2411.11785, Proposition 5.1 | November 2024 |
-| f(n) ≥ (1/28) n ln ln n | [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents), Lean | 2 December 2026 |
-| (1/60) n ln ln n edges with no q-regular subgraph for any q ≥ 3 | [Svyable/erdos-182](https://github.com/Svyable/erdos-182), Lean, on Problem 182 | 12 December 2026 |
-| **f(n) ≥ 3.2283 n ln ln n** | this repository | December 2026 |
-
-We read the statements in the two Lean repositories and did not compile them.
-
-**Upper bounds.** D. Chakraborti, O. Janzer, A. Methuku and R. Montgomery, *Edge-disjoint
-cycles with the same vertex set*, Adv. Math. 469 (2025), 110228
-([arXiv:2404.07190](https://arxiv.org/abs/2404.07190)), proved f(n) ≤ n (log n)^O(1).
-X. Wang and G. Yu, *A Solution to Erdős's Problem on Edge-Disjoint Cycles*,
-[hexagon:2612.05410v1](https://hexagonmath.org/2612.05410v1) (21 December 2026, not
-refereed), claim f(n) = Θ(n log log n), and Θ(k² n log log n) for k cycles. Their
-constants are not specified. We have not verified their proof, and nothing here depends
-on it. If it is right, the order of f(n) is settled, and the constant is what remains.
-
-**Nested cycles.** B. Bollobás (1978), as cited in arXiv:2404.07190, proved that some
-linear number of edges forces two edge-disjoint cycles with V(C₁) ⊆ V(C₂). J. Johnson,
-*Graphs of unbounded average degree with arbitrarily small chord ratios*,
-[Zenodo 25123338](https://doi.org/10.5281/zenodo.25123338) (12 December 2026, not
-refereed), claims that for all D and δ > 0 there are graphs with at least D · n edges in
-which every cycle C has at most δ|V(C)| chords. Every edge of C₁ is a chord of C₂, so his
-theorem would give |V(C₁)| ≤ δ|V(C₂)| for all nested pairs, for every δ, at any fixed
-average degree. It does not reach n ln ln n edges, which is the range of our Theorem 2.
-
-**Ours, as far as we know.**
-
-- The constants γ_r, and with them γ_4 > 3.2283 for the problem and
-  γ_{2k} = (2 + o(1)) k² for k cycles.
-- Theorem 2: the ratios 1/3 + ε and 3/8 + ε at c · n ln ln n edges. That a linear number
-  of edges does not force a nested pair of comparable sizes is not claimed as ours, in
-  view of Johnson's paper.
-- The Lean proof of Theorem 1.
-
-The search for earlier work (last run on 26 December 2026) covered the problem page and
-its thread, arXiv, GitHub, Zenodo and the papers above. Some sources were read only as a
-README, an abstract or a theorem statement. The 1995 paper and Bollobás's text were not
-read, so we cannot rule out that the 1995 paper contains a larger constant than the
-summary above reports. If you know of earlier work,
-please open an issue.
+**What we believe is ours:** Theorem 2, and the Lean proof of Theorem 1 with these
+constants. A search on 29 December 2026 found neither elsewhere. It covered arXiv, Hexagon,
+Project Diderot, GitHub, erdosproblems.com, the Plasma wiki, zbMATH Open, Zenodo, HAL,
+aiXiv, OpenAlex, OEIS, community trackers, viXra and rxiv (by web search only),
+TheoremSearch, Matlas, our own paper collection and the open web. It did not reach
+MathSciNet or the full text of the 1995 paper. If you know of earlier work, please open an
+issue.
 
 ## Lean formalization
 
 Lean v4.37.0, Mathlib v4.37.0. The proof is in [`Erdos585/Main.lean`](Erdos585/Main.lean).
-It covers Theorem 1 in full. Theorem 2 is not formalized.
+It covers Theorem 1. Theorem 2 is not formalized.
 
 ```lean
 theorem Erdos585.erdos_585 :
@@ -141,46 +160,69 @@ theorem Erdos585.erdos_585_numeric :
   `native_decide` in the project library. The three `sorry` proofs in
   `comparator/Headline/Challenge.lean` are intended: that file only states the theorems.
 
-Build:
+### Build and check
+
+With [elan](https://github.com/leanprover/elan) installed, from the root of this repository:
 
 ```bash
-lake exe cache get    # Mathlib build cache
-lake build            # the project library
+lake exe cache get               # Mathlib build cache
+lake build                       # the library Erdos585
+lake build Headline              # comparator/Headline: Challenge and Solution
+comparator/check-conformance.sh  # axiom audit of the three theorems
 ```
 
-To check the statements without reading the project, read
+To check what is claimed without reading the project, read
 [`comparator/Headline/Challenge.lean`](comparator/Headline/Challenge.lean), which imports
-Mathlib only and writes out every definition. Then run
+Mathlib only and writes out every definition. The full
+[leanprover/comparator](https://github.com/leanprover/comparator) run, which also checks
+that the proved statements are the ones in that file, is described in
+[`comparator/README.md`](comparator/README.md). The workflow
+[`comparator.yml`](.github/workflows/comparator.yml) runs both.
+
+### Paper
 
 ```bash
-comparator/check-conformance.sh    # build and axiom audit
+cd paper && latexmk -pdf erdos-585.tex
 ```
 
-and the [leanprover/comparator](https://github.com/leanprover/comparator) as described in
-[`comparator/README.md`](comparator/README.md).
+## Other files
 
-## Supporting programs
-
-The proofs do not use them. Both were written by the AI referee; run them with
-`uv run <file>`.
-
-- `ref1_checks.py`: the constants γ_r, the linear programs behind Theorems 1 and 2, the
-  union bound on tiny instances, and the counting identities on random pairs of cycles.
-- `ref1_nested.py`: the inequalities of Theorem 2(b) on random nested pairs.
+- [`proof.md`](proof.md): the working note that the Lean code follows; its section and
+  equation numbers are cited in the Lean comments. The paper is the reference version.
+- [`checks/`](checks/): finite checks of the constants and of the identities and
+  inequalities used for Theorems 1 and 2 on small random instances. They do not test the
+  asymptotic statements. Run them with `uv run checks/<file>`.
 
 ## How this was produced and checked
 
-- AI agents (Anthropic Claude models, among them claude-opus-5-6) wrote the proof, the
-  programs and the Lean code in a sweep of the Erdős problems in December 2026.
-- One AI referee of the same model family checked the proof line by line and confirmed
-  it: [`referee/0585-proof1.json`](referee/0585-proof1.json). The report is unedited; its
-  paths `work/0585/…` refer to the root of this repository. It predates the Lean proof
-  and the wider search for earlier work.
-- No human has peer-reviewed this work. Theorem 1 is checked by the Lean kernel, and by
-  the comparator as described above. Theorem 2 rests on `proof.md` and the AI referee
-  alone.
+- AI agents (Anthropic Claude models, among them claude-opus-5-6) wrote the proofs, the
+  Lean code and the check programs in December 2026. The paper and this README were written
+  on 29 December 2026 by an AI agent (claude-sonnet-5-6).
+- Theorem 1 is checked by the Lean kernel and by the comparator.
+- Theorem 2 has no formal proof. One AI referee of the same model family as the author of
+  the proof checked it line by line and found no gap, and the agent that wrote the paper
+  rederived each step.
+- No human mathematician has peer-reviewed this work.
+
+## How to cite
+
+See [`CITATION.cff`](CITATION.cff). In BibTeX:
+
+```bibtex
+@misc{McKenna2026Erdos585,
+  author       = {McKenna, Adam},
+  title        = {Overlapping and nested edge-disjoint cycles, with a formalized lower bound
+                  for {Erd\H{o}s} {Problem} 585},
+  year         = {2026},
+  version      = {1.0.0},
+  howpublished = {\url{https://github.com/mysticflounder/erdos-585}},
+  note         = {Paper and Lean formalization}
+}
+```
+
+For the constants of Theorem 1, cite palmentropyc/erdos-585 as well.
 
 ## Licence
 
-See [`LICENSE`](LICENSE): CC BY 4.0 for text and data, MIT for code, including the Lean
-code.
+See [`LICENSE`](LICENSE): CC BY 4.0 for text, including the paper, and data; MIT for code,
+including the Lean code.

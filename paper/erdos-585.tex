@@ -1,0 +1,648 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,tabularx,xcolor,array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+% Recurring notation.
+\newcommand{\Exp}{\mathbb{E}}
+\allowdisplaybreaks[2]
+\emergencystretch=1.4em
+\title{Overlapping and nested edge-disjoint cycles, with a formalized lower bound for Erd\H{o}s Problem~585}
+\author{Adam McKenna\thanks{\texttt{adam@flounder.net}}}
+\date{December 29, 2026 (version 1.0.0)}
+\hypersetup{pdftitle={Overlapping and nested edge-disjoint cycles, with a formalized lower bound for Erdos Problem 585},
+ pdfauthor={Adam McKenna},bookmarksnumbered=true}
+\begin{document}
+\maketitle
+\begin{abstract}
+Erd\H{o}s asked for the maximum number \(f(n)\) of edges of an \(n\)-vertex graph that does not
+contain two edge-disjoint cycles with the same vertex set. The order \(n\log\log n\) of the lower
+bound is due to Pyber, R\"odl and Szemer\'edi. We prove that for every \(\varepsilon>0\) there are
+\(c>0\) and, for all large \(n\), graphs on \(n\) vertices with at least \(cn\ln\ln n\) edges in which
+any two edge-disjoint cycles \(C_1,C_2\) satisfy
+\(|V(C_1)\cap V(C_2)|\le(3/8+\varepsilon)(|V(C_1)|+|V(C_2)|)\), and in which
+\(V(C_1)\subseteq V(C_2)\) implies \(|V(C_1)|\le(1/3+\varepsilon)|V(C_2)|\).
+We also give a Lean~4 proof of the explicit bound
+\(f(n)\ge(3.2283-o(1))\,n\ln\ln n\), and of the corresponding bound
+\((\gamma_r-o(1))\,n\ln\ln n\) for graphs without \(r\)-regular subgraphs, where
+\(\gamma_r\sim r^2/2\). These constants were stated by an earlier public source, dated 27 December
+2026, and we claim no priority for them. The work was produced by AI agents and has not been
+reviewed by a human mathematician.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 05C35; secondary 05C38, 05C80,
+68V20.
+
+\medskip
+\noindent\textbf{Keywords.} Erd\H{o}s problems, edge-disjoint cycles, nested cycles, regular
+subgraphs, random bipartite graphs, Lean~4.
+
+\section{Introduction}
+
+Graphs are finite and simple, and \(\ln\) is the natural logarithm. Let \(f(n)\) be the largest
+number of edges of a graph on \(n\) vertices that does not contain two edge-disjoint cycles with
+the same vertex set. Determining \(f(n)\) is a question of Erd\H{o}s~\cite[Problem~29]{Erdos1976}; it is
+Problem~585 in Bloom's collection~\cite{Bloom585}. We do not determine \(f(n)\).
+
+\subsection{Earlier and concurrent work}
+
+\paragraph{Order of magnitude.} Pyber, R\"odl and Szemer\'edi~\cite{PRS1995} constructed
+\(n\)-vertex graphs with \(\Omega(n\log\log n)\) edges and no \(k\)-regular subgraph for any
+\(k\ge3\). Two edge-disjoint cycles on one vertex set form a \(4\)-regular subgraph, so
+\(f(n)=\Omega(n\log\log n)\); see the account in~\cite{CJMM2025}. We have not read~\cite{PRS1995}.
+According to a public record of it~\cite{Plasma}, the authors themselves state the application to
+two edge-disjoint cycles on one vertex set, in their concluding remarks. Chakraborti, Janzer,
+Methuku and Montgomery~\cite{CJMM2025} proved \(f(n)\le n(\log n)^{O(1)}\). Wang and
+Yu~\cite{WangYu2026} claim that \(f(n)=\Theta(n\log\log n)\) in an unrefereed preprint of
+21 December 2026. We have not verified their proof, and no theorem of this paper uses it.
+
+For graphs without an \(r\)-regular subgraph, \(r\ge3\) fixed, the order \(n\log\log n\) is exact,
+by Janzer and Sudakov~\cite{JS2023}. Chakraborti, Janzer, Methuku and
+Montgomery~\cite{CJMMdensity} determined the dependence on \(r\): for a suitable constant \(C\),
+average degree \(Cr^2\log\log n\) forces an \(r\)-regular subgraph, and there is \(c>0\) such that for
+\(3\le r\le\frac12\log n\) some \(n\)-vertex graph with average degree at least
+\(cr^2\log(\log n/r)\) has no \(r\)-regular subgraph. In particular the order \(k^2n\log\log n\) of
+the lower bound for \(k\) edge-disjoint cycles on one vertex set was known.
+
+\paragraph{Explicit constants.} Table~\ref{tab:constants} lists the explicit constants in lower
+bounds of order \(n\ln\ln n\) that we found. In addition, \cite[Proposition~5.1]{CJMMdensity} gives
+average degree at least \(\frac1{400}r^2\log(\log n/r)\) with no \(r\)-regular subgraph, only for
+\(r\) larger than an unspecified constant.
+
+\begin{table}[ht]
+\centering
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+constant \(c\) in \(cn\ln\ln n\) edges & source \\
+\midrule
+about \(0.217\) & the construction of~\cite{PRS1995}; our arithmetic from the description
+in~\cite{Plasma} \\
+about \(0.361\) & the sketch of that construction in~\cite[Section~2]{JS2023}; our arithmetic, no
+constant is claimed there \\
+\(1/60\) & Lean, \cite{Plby}, 17 August 2026 \\
+\(1/28\) & Lean, \cite{LeftToSolve}, 2 December 2026 \\
+\(1/30\) & Lean, \cite{Dumbjack}, 27 December 2026 \\
+\(\gamma_4=3.2283\ldots\) & \cite{Seijo2026}, 27 December 2026 \\
+\bottomrule
+\end{tabularx}
+\caption{Explicit constants for graphs without two edge-disjoint cycles on one vertex set. We did
+not compile the three Lean developments.}
+\label{tab:constants}
+\end{table}
+
+\paragraph{Concurrent work.} The repository~\cite{Seijo2026}, public since 27 December 2026 and
+written by an AI system at the request of D.~Seijo, states Theorem~\ref{thm:constant} below for
+every \(r\ge3\), with the same constants and the same consequence for \(k\) cycles. It uses a random
+bipartite graph of the same kind and a first-moment count of the same kind, and it states in
+addition an explicit range: \(f(n)>3n\ln\ln n\) whenever \(\ln\ln n\ge200\). We have read that
+proof but not audited it. We claim no priority for Theorem~\ref{thm:constant}. It is included here
+with a complete proof because it is what our Lean development checks, and because the proof of
+Theorem~\ref{thm:nested} uses the same lemma.
+
+\paragraph{Nested cycles.} Call edge-disjoint cycles \(C_1,C_2\) \emph{nested} if
+\(V(C_1)\subseteq V(C_2)\). Bollob\'as~\cite{Bollobas1978} showed that some linear number of edges
+forces two nested cycles (as reported in~\cite{CJMM2025}; we have not read~\cite{Bollobas1978}).
+Chen, Erd\H{o}s and Staton~\cite{CES1996} extended this to any fixed number of nested cycles,
+Fern\'andez, Kim, Kim and Liu~\cite{FKKL2022} obtained two nested cycles without geometric
+crossings, and Ning and Zeng~\cite{NingZeng2026} claim, in an unrefereed preprint, the exact
+threshold \(3n-6\) for two nested cycles. None of these statements bounds the ratio of the two
+lengths from below.
+
+Every edge of the inner cycle of a nested pair is a chord of the outer one. Johnson~\cite{Johnson2026}
+claims that for all \(D,\delta>0\) and all large \(n\) there are \(n\)-vertex graphs with at least
+\(Dn\) edges in which every cycle \(C\) has at most \(\delta|V(C)|\) chords. Kim~\cite{Kim2026}
+claims that for each fixed \(c>0\) the largest number of edges of an \(n\)-vertex graph with no
+cycle \(C\) having at least \(c|C|\) chords is \((1+o(1))\,n\,\alpha(n)/\log\alpha(n)\), where
+\(\alpha\) is the inverse Ackermann function. Both preprints are unrefereed. Conditional on either
+of them, a linear number of edges does not force a nested pair with \(|V(C_1)|\ge\theta|V(C_2)|\),
+for any fixed \(\theta>0\). Both concern edge numbers \(o(n\ln\ln n)\), and neither gives
+Theorem~\ref{thm:nested}.
+
+\paragraph{Small \(n\).} The bounds of this paper are asymptotic and come with no explicit threshold
+for \(n\). Exact values of \(f(n)\) for small \(n\) are recorded in~\cite{OEIS}, and
+Albayrak~\cite{Albayrak2026} gives explicit constructions with a linear number of edges.
+
+\subsection{Results}
+
+For an integer \(r\ge3\) let \(u_r\) be the unique \(u\in(0,1)\) with
+\begin{equation}\label{eq:root}
+1+u+u^2+\cdots+u^{r-1}=\frac{r(r-2)}{r-1},
+\end{equation}
+and put \(\gamma_r=1/\ln(1/u_r)\). The root exists and is unique, since the left side increases
+from \(1\) to \(r\) on \([0,1]\) and \(1<r(r-2)/(r-1)<r\). Numerically
+\(\gamma_3=0.99497\ldots\), \(\gamma_4=3.22831\ldots\), \(\gamma_6=10.58799\ldots\).
+An \(r\)-regular subgraph means a nonempty one, not necessarily induced or spanning.
+
+\begin{theorem}\label{thm:constant}
+Let \(r\ge3\). For every \(c<\gamma_r\) and all large \(N\) there is a bipartite graph on \(N\)
+vertices with at least \(cN\ln\ln N\) edges and no \(r\)-regular subgraph. Consequently
+\[
+\liminf_{N\to\infty}\frac{f(N)}{N\ln\ln N}\ge\gamma_4>3.2283,
+\]
+and if \(f_k(N)\) is the largest number of edges of an \(N\)-vertex graph without \(k\) pairwise
+edge-disjoint cycles with the same vertex set, then
+\(\liminf f_k(N)/(N\ln\ln N)\ge\gamma_{2k}\) for every \(k\ge2\). Moreover
+\(\gamma_r=(\tfrac12+o(1))r^2\) as \(r\to\infty\), so \(\gamma_{2k}=(2+o(1))k^2\).
+\end{theorem}
+
+\begin{theorem}\label{thm:nested}
+For every \(\varepsilon>0\) there is \(c>0\) such that for all large \(N\) there is a bipartite graph
+on \(N\) vertices with at least \(cN\ln\ln N\) edges in which any two edge-disjoint cycles
+\(C_1,C_2\) satisfy
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \(|V(C_1)\cap V(C_2)|\le(3/8+\varepsilon)\bigl(|V(C_1)|+|V(C_2)|\bigr)\);
+\item if \(V(C_1)\subseteq V(C_2)\), then \(|V(C_1)|\le(1/3+\varepsilon)|V(C_2)|\).
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:constant} is checked in Lean~4 (Section~\ref{sec:lean});
+Theorem~\ref{thm:nested} is not formalized.
+
+\begin{corollary}\label{cor:theta}
+For every \(\theta>1/3\) there is \(c>0\) such that for all large \(N\) there is an \(N\)-vertex graph
+with at least \(cN\ln\ln N\) edges and no edge-disjoint cycles \(C_1,C_2\) with
+\(V(C_1)\subseteq V(C_2)\) and \(|V(C_1)|\ge\theta|V(C_2)|\).
+\end{corollary}
+
+This is Theorem~\ref{thm:nested}(b) with \(1/3+\varepsilon<\theta\). So the linear threshold for
+nested cycles changes to at least \(cn\ln\ln n\) once the two lengths are required to have ratio at
+least \(\theta>1/3\).
+
+\begin{remark}
+(i) Let \(f_\theta(N)\) be the largest number of edges of an \(N\)-vertex graph without a nested pair
+with \(|V(C_1)|\ge\theta|V(C_2)|\). For \(\theta\le1\) such a graph has no two edge-disjoint cycles
+with the same vertex set, so \(f_\theta(N)\le f(N)\). Hence, conditional on the upper bound of Wang
+and Yu~\cite{WangYu2026}, \(f_\theta(N)\) has order \(N\ln\ln N\) for each fixed
+\(\theta\in(1/3,1]\); the lower bound is Corollary~\ref{cor:theta} and needs no hypothesis.
+
+(ii) The overview section of~\cite{CJMM2025} first considers the approximate question of finding,
+in a graph with \(n(\log n)^{C}\) edges, edge-disjoint cycles whose vertex sets have symmetric
+difference \(o(|C_i|)\). By Theorem~\ref{thm:nested}(a), in the graphs there with \(c\,n\ln\ln n\)
+edges,
+\(|V(C_1)\mathbin{\triangle}V(C_2)|\ge(1/4-2\varepsilon)(|V(C_1)|+|V(C_2)|)\) for all edge-disjoint
+cycles. So for \(\varepsilon<1/8\) the approximate conclusion is not forced by that number of edges.
+\end{remark}
+
+\section{The random graph}\label{sec:graph}
+
+Fix \(C>1\) and \(\lambda_1\ge1\), and put
+\[
+\lambda_i=\lambda_1C^{i-1},\qquad D_i=e^{\lambda_i}\qquad(i\ge1).
+\]
+For \(n\) large let \(k\) be the largest index with \(D_k\le\sqrt n\). Let \(A\) be a set of \(n\)
+vertices and let \(B_1,\ldots,B_k\) be disjoint sets, disjoint from \(A\), with
+\(|B_i|=\lceil n/D_i\rceil\). Since \(n/D_i\ge\sqrt n\ge1\),
+\begin{equation}\label{eq:size}
+\frac{n}{D_i}\le|B_i|\le\frac{2n}{D_i}.
+\end{equation}
+For all \(a\in A\) and \(i\le k\) choose \(\beta_i(a)\in B_i\) uniformly and independently, and join
+\(a\) to \(\beta_i(a)\). These are the edges of \emph{level} \(i\); every \(a\in A\) has exactly one
+of them. The resulting graph \(G\) is bipartite, with parts \(A\) and
+\(B=B_1\cup\cdots\cup B_k\), and it has \(kn\) edges, where
+\begin{equation}\label{eq:levels}
+k=\frac{\ln\ln n}{\ln C}+O(1).
+\end{equation}
+The idea of one random neighbour in each of many classes of very different sizes is that of Pyber,
+R\"odl and Szemer\'edi~\cite{PRS1995}, see~\cite[Section~2]{JS2023}; the form with several levels
+of sizes \(n/D_i\) is also used in~\cite{CJMMdensity}.
+
+From now on we assume \(\lambda_1\ge\ln2/(C-1)\). Then
+\(D_{i+1}/D_i=e^{\lambda_i(C-1)}\ge2\). Consequently, by~\eqref{eq:size}, for every \(X>0\),
+\begin{equation}\label{eq:tail}
+\sum_{i\le k,\;D_i\ge X}|B_i|\le\sum_{D_i\ge X}\frac{2n}{D_i}\le\frac{4n}{X}.
+\end{equation}
+In particular \(G\) has at most \((1+4/D_1)n\) vertices.
+
+\paragraph{Configurations.} Let \(r\ge1\). A \emph{configuration} with bound \(r\) consists of a set
+\(S\subseteq A\) with \(s=|S|\ge1\) and a nonempty set \(E\) of edges of \(G\) such that every edge
+of \(E\) has its end in \(A\) in \(S\), every vertex of \(S\) lies in at most \(r\) edges of \(E\), and
+every vertex of \(B\) that lies in an edge of \(E\) lies in at least two. Let \(m_i\) be the number of
+edges of \(E\) of level \(i\) and \(t_i\) the number of vertices of \(B_i\) lying in edges of \(E\).
+Then
+\begin{equation}\label{eq:basic}
+2t_i\le m_i\le s,\qquad\sum_im_i\le rs,
+\end{equation}
+where \(m_i\le s\) holds because each \(a\in S\) has only one edge of level \(i\). Put
+\(\sigma=n/s\ge1\).
+
+\section{The random lemma}\label{sec:lemma}
+
+\begin{lemma}\label{lem:random}
+Let \(C>1\), let \(r\ge1\) be an integer and let \(\varepsilon>0\). There is \(\sigma_0>1\), depending
+only on \(C,r,\varepsilon\), such that for every
+\(\lambda_1\ge\max(1,\ln2/(C-1))\), with probability \(1-o(1)\) as \(n\to\infty\), every
+configuration with bound \(r\) and \(\sigma\ge\sigma_0\) satisfies
+\begin{equation}\label{eq:lemma}
+\sum_{i:\,D_i\le\sigma}\Bigl(1-\frac{\lambda_i}{\ln\sigma}\Bigr)(m_i-t_i)\le(1+\varepsilon)s.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix \(s\le n\) and let \(I=\{i\le k:D_i\le\sigma\}\). We choose \(\sigma_0\ge e\). Since
+\(\lambda_1\ge1\), every \(i\in I\) has \(C^{i-1}\le\ln\sigma\), so
+\(|I|\le1+\ln\ln\sigma/\ln C\).
+
+Only the edges of \(E\) with level in \(I\) enter~\eqref{eq:lemma}, so discard the others; what
+remains still satisfies the conditions on degrees. The remaining edge set is determined by \(S\),
+by the set \(E'\subseteq S\times I\) of pairs \((a,i)\) for which the level-\(i\) edge at \(a\) is
+used, and by the outcome. Let \(T_i\subseteq B_i\) be the set of vertices used in level \(i\), so
+\(t_i=|T_i|\) and \(m_i\) is the number of pairs \((a,i)\in E'\). The outcome must satisfy
+\(\beta_i(a)\in T_i\) for all \((a,i)\in E'\), and for given \((S,E',(T_i))\) this event has
+probability \(\prod_i(t_i/|B_i|)^{m_i}\). We add these probabilities over all choices with
+\(|S|=s\) that violate~\eqref{eq:lemma}; this bounds the expected number of violations.
+
+\begin{itemize}
+\item There are at most \(\binom ns\le(e\sigma)^s\) sets \(S\).
+\item There are at most \((|I|+1)^{rs}\) sets \(E'\), since each \(a\in S\) is in at most \(r\) pairs.
+\item Given \(E'\), there are at most \(\prod_{i\in I}(m_i+1)\le e^{rs}\) vectors \((t_i)\).
+\item Given \(t_i\ge1\), the number of sets \(T_i\) times the probability factor is at most
+\[
+\binom{|B_i|}{t_i}\Bigl(\frac{t_i}{|B_i|}\Bigr)^{m_i}
+\le\Bigl(\frac{e|B_i|}{t_i}\Bigr)^{t_i}\Bigl(\frac{t_i}{|B_i|}\Bigr)^{m_i}
+=e^{t_i}\Bigl(\frac{t_i}{|B_i|}\Bigr)^{m_i-t_i}.
+\]
+If \(t_i=0\), then \(m_i=0\) and the factor is \(1\).
+\end{itemize}
+Here \(t_i\le s\) by~\eqref{eq:basic} and \(|B_i|\ge n/D_i\), so
+\[
+\frac{t_i}{|B_i|}\le\frac{D_i}{\sigma}=\sigma^{-(1-\lambda_i/\ln\sigma)}\le1
+\qquad(i\in I),
+\]
+and \(\sum t_i\le\sum m_i/2\le rs/2\). A violating choice therefore has
+\(\prod_i(t_i/|B_i|)^{m_i-t_i}\le\sigma^{-(1+\varepsilon)s}\), and the sum for a given \(s\) is at most
+\[
+\Bigl[e^{1+3r/2}\,(|I|+1)^r\,\sigma^{1-(1+\varepsilon)}\Bigr]^s
+\le\sigma^{-\varepsilon s/2}=\Bigl(\frac sn\Bigr)^{\varepsilon s/2},
+\]
+provided \(\sigma_0\) is large in terms of \(C,r,\varepsilon\), because
+\((|I|+1)^r\) grows only like a power of \(\ln\ln\sigma\).
+
+It remains to sum over \(1\le s\le n/\sigma_0\). The terms with \(s\le\sqrt n\) are at most
+\(n^{-\varepsilon s/4}\), with sum \(o(1)\). Each of the other terms is at most
+\(\sigma_0^{-\varepsilon s/2}\le\sigma_0^{-\varepsilon\sqrt n/2}\), and there are at most \(n\) of
+them. Markov's inequality completes the proof.
+\end{proof}
+
+\paragraph{Large levels.} Let \(L\ge1\). In any configuration \(t_i\le|B_i|\), so
+by~\eqref{eq:tail} with \(X=L\sigma\),
+\begin{equation}\label{eq:large}
+\sum_{i:\,D_i\ge L\sigma}t_i\le\frac{4s}{L}.
+\end{equation}
+
+\paragraph{Order of the choices.} Given \(C,r,\varepsilon\) and \(L\), take \(\sigma_0\) from
+Lemma~\ref{lem:random}, increased if necessary so that \(\ln L\le\varepsilon\ln\sigma_0\). Then take
+\(\lambda_1\) so large that \(\lambda_1\ge\max(1,\ln2/(C-1))\) and \(D_1\ge L\sigma_0\). Increasing
+\(\sigma_0\) keeps the conclusion of Lemma~\ref{lem:random}, and \(\sigma_0\) does not depend on
+\(\lambda_1\), so the choices are not circular. Call an outcome \emph{good} if it satisfies the
+conclusion of Lemma~\ref{lem:random}. For a configuration with \(\sigma<\sigma_0\), every level has
+\(D_i\ge D_1\ge L\sigma\).
+
+\paragraph{Weights.} For a configuration with \(\sigma>1\) let
+\(x_i=\min(1,\lambda_i/\ln\sigma)\). If \(D_i>\sigma\) then \(x_i=1\). So in a good outcome, when
+\(\sigma\ge\sigma_0\), \eqref{eq:lemma} says \(\sum_i(1-x_i)(m_i-t_i)\le(1+\varepsilon)s\), that is,
+\begin{equation}\label{eq:weights}
+\sum_ix_i(m_i-t_i)\ge\sum_i(m_i-t_i)-(1+\varepsilon)s.
+\end{equation}
+If some level has \(D_i<L\sigma\), let \(j\) be the largest such index. Then
+\(\lambda_j<\ln\sigma+\ln L\le(1+\varepsilon)\ln\sigma\), and hence, for \(0\le q<j\),
+\begin{equation}\label{eq:decay}
+x_{j-q}\le\frac{\lambda_{j-q}}{\ln\sigma}=C^{-q}\frac{\lambda_j}{\ln\sigma}\le(1+\varepsilon)C^{-q}.
+\end{equation}
+The levels with \(D_i\ge L\sigma\) are those after \(j\).
+
+\section{Proof of Theorem~\ref{thm:constant}}\label{sec:proof1}
+
+Let \(C>1\) with \(u:=1/C<u_r\). By~\eqref{eq:root} and monotonicity,
+\((1-1/r)(1+u+\cdots+u^{r-1})<r-2\). Choose \(\varepsilon>0\) small and \(L>4\) large such that
+\begin{equation}\label{eq:strict}
+(1+\varepsilon)\Bigl(1-\frac1r\Bigr)(1+u+\cdots+u^{r-1})+\frac{4r}{L}<r-2-\varepsilon,
+\end{equation}
+and then \(\sigma_0\) and \(\lambda_1\) as above. We show that a good outcome has no \(r\)-regular
+subgraph.
+
+Suppose \(H\) is one, and let \(S=V(H)\cap A\), \(s=|S|\), and \(T=V(H)\cap B\). Since \(H\) is
+bipartite and \(r\)-regular, \(r|S|=|E(H)|=r|T|\); so \(s\ge1\) and \(|T|=s\). With \(E=E(H)\) we
+have a configuration with bound \(r\) in which \(m_i=rt_i\), \(\sum_im_i=rs\),
+\(\sum_i(m_i-t_i)=(r-1)s\) and \(m_i\le s\). If \(\sigma<\sigma_0\), all levels have
+\(D_i\ge L\sigma\), and~\eqref{eq:large} gives \(s=\sum_it_i\le4s/L\), contrary to \(L>4\). So
+\(\sigma\ge\sigma_0\), and~\eqref{eq:weights} gives
+\[
+\sum_ix_i(m_i-t_i)\ge(r-2-\varepsilon)s.
+\]
+By~\eqref{eq:large} the levels with \(D_i\ge L\sigma\) contribute at most \(\sum m_i=r\sum t_i\le4rs/L\)
+(sums over these levels). On the other levels \(m_i-t_i=(1-1/r)m_i\), and the weights are bounded
+by~\eqref{eq:decay}. Now if \(0\le\mu_q\le s\) for all \(q\ge0\) and \(\sum_q\mu_q\le rs\), then
+\(\sum_qu^q\mu_q\le s(1+u+\cdots+u^{r-1})\), because
+\[
+\sum_{q\ge0}(u^q-u^r)\mu_q\le\sum_{q<r}(u^q-u^r)s
+\quad\text{and}\quad u^r\sum_q\mu_q\le u^rrs.
+\]
+Applying this with \(\mu_q=m_{j-q}\) gives
+\[
+(r-2-\varepsilon)s\le(1+\varepsilon)\Bigl(1-\frac1r\Bigr)(1+u+\cdots+u^{r-1})\,s+\frac{4r}{L}\,s,
+\]
+which contradicts~\eqref{eq:strict}. (If every level has \(D_i\ge L\sigma\), only the term
+\(4rs/L\) is present and the contradiction is the same.) Hence, for these parameters, \(G\) has no
+\(r\)-regular subgraph with probability \(1-o(1)\).
+
+\paragraph{Edge count.} Let \(c<\gamma_r=1/\ln(1/u_r)\). Choose \(C>1/u_r\) with \(1/\ln C>c\), and then
+\(\lambda_1\) so large that also \(\eta:=4/D_1\) satisfies \(1/((1+\eta)\ln C)>c\). Given a large
+\(N\), take \(n=\lfloor N/(1+\eta)\rfloor\) and a good outcome \(G\) on \(n\) vertices in \(A\). It has
+at most \((1+\eta)n\le N\) vertices; add isolated vertices to reach \(N\). By~\eqref{eq:levels} the
+number of edges is \(kn=(1+o(1))N\ln\ln N/((1+\eta)\ln C)\ge cN\ln\ln N\). This proves the first
+statement.
+
+\paragraph{Cycles.} The union of \(k\) pairwise edge-disjoint cycles with the same vertex set is a
+\(2k\)-regular subgraph. So the graphs just constructed with \(r=2k\) give
+\(\liminf f_k(N)/(N\ln\ln N)\ge\gamma_{2k}\), and \(f=f_2\). The inequality \(\gamma_4>3.2283\)
+amounts to \(1+v+v^2+v^3<8/3\) for \(v=e^{-1/3.2283}\).
+
+\paragraph{Growth.} Write \(u_r=e^{-\alpha}\). Then \eqref{eq:root} reads
+\(\sum_{i<r}(1-e^{-\alpha i})=r/(r-1)\). From \(1-e^{-y}\le y\) we get \(\alpha\ge2/(r-1)^2\). For the
+other direction let \(\alpha'=2(1+\delta)/r^2\) with \(\delta>0\) fixed. From \(1-e^{-y}\ge y-y^2/2\),
+\[
+\sum_{i<r}(1-e^{-\alpha'i})\ge\alpha'\frac{r(r-1)}2-\alpha'^2\frac{r^3}6=1+\delta+O(1/r),
+\]
+which exceeds \(r/(r-1)\) for large \(r\); hence \(\alpha<\alpha'\). So \(\alpha=(2+o(1))/r^2\) and
+\(\gamma_r=1/\alpha=(\tfrac12+o(1))r^2\). \qed
+
+\section{Proof of Theorem~\ref{thm:nested}}
+
+Take the construction with \(r=4\). Let \(C>1\), \(L>8\) and \(0<\varepsilon\le1\), to be chosen, and let
+\(\sigma_0,\lambda_1\) be as in Section~\ref{sec:lemma}. Let \(C_1,C_2\) be edge-disjoint cycles in a good outcome.
+Put \(E=E(C_1)\cup E(C_2)\), \(S=(V(C_1)\cup V(C_2))\cap A\),
+\(T=(V(C_1)\cup V(C_2))\cap B\), \(s=|S|\) and \(t=|T|\). Every vertex of \(S\cup T\) lies in \(2\) or
+\(4\) edges of \(E\), so \((S,E)\) is a configuration with bound \(4\).
+
+Since \(G\) is bipartite, \(C_h\) has the same number \(s_h\) of vertices in \(A\) and in \(B\), and
+\(|V(C_h)|=2s_h\). Let \(a\) and \(b\) be the numbers of common vertices of the two cycles in \(A\)
+and in \(B\), and \(x=a+b=|V(C_1)\cap V(C_2)|\). Then \(s=s_1+s_2-a\), \(t=s_1+s_2-b\),
+\(|E|=2s_1+2s_2\), and therefore
+\begin{equation}\label{eq:identity}
+\sum_i(m_i-t_i)=|E|-t=s_1+s_2+b=s+x.
+\end{equation}
+If \(\sigma<\sigma_0\), then \eqref{eq:large} gives \(2s\le|E|\le4t\le16s/L\), contrary to \(L>8\). So
+\(\sigma\ge\sigma_0\), and \eqref{eq:weights} and \eqref{eq:identity} give
+\(\sum_ix_i(m_i-t_i)\ge x-\varepsilon s\). We bound the left side from above in three parts. If no level
+has \(D_i<L\sigma\), read \(m_j=t_j=0\).
+\begin{itemize}
+\item The levels with \(D_i\ge L\sigma\) contribute at most
+\(\sum m_i\le4\sum t_i\le16s/L\) (sums over these levels).
+\item The levels \(j-1,j-2,\ldots\) contribute at most
+\((1+\varepsilon)(C^{-1}+C^{-2}+\cdots)\,s\le2s/(C-1)\), by~\eqref{eq:decay} and \(m_i\le s\).
+\item Level \(j\) contributes at most \(m_j-t_j\).
+\end{itemize}
+Hence
+\begin{equation}\label{eq:main}
+x\le m_j-t_j+\varepsilon's,\qquad\varepsilon'=\varepsilon+\frac{16}{L}+\frac{2}{C-1}.
+\end{equation}
+
+\paragraph{(a)} Each vertex of \(B\) lies in at most \(4\) edges of \(E\), so \(t_j\ge m_j/4\); also
+\(m_j\le s\). Thus \(x\le(3/4+\varepsilon')s\). Since \(s\le s_1+s_2=(|V(C_1)|+|V(C_2)|)/2\), this gives
+\[
+x\le\Bigl(\frac38+\frac{\varepsilon'}2\Bigr)\bigl(|V(C_1)|+|V(C_2)|\bigr).
+\]
+
+\paragraph{(b)} Let \(V(C_1)\subseteq V(C_2)\). Then \(x=2s_1\) and \(s=s_2\). Let \(\mu_h\) be the number
+of level-\(j\) edges of \(C_h\). The cycles are edge-disjoint and each vertex of \(A\) has one edge of
+level \(j\), so \(\mu_1\le s_1\) and \(\mu_1+\mu_2=m_j\le s_2\). Each vertex of \(B\) lies in at most two
+edges of \(C_2\), so \(t_j\ge\mu_2/2\). By~\eqref{eq:main},
+\[
+2s_1\le\mu_1+\frac{\mu_2}2+\varepsilon's_2=\frac{\mu_1+m_j}{2}+\varepsilon's_2
+\le\frac{s_1+s_2}{2}+\varepsilon's_2,
+\]
+so \(s_1\le(1/3+2\varepsilon'/3)\,s_2\).
+
+\paragraph{Conclusion.} Given the \(\varepsilon\) of the theorem, choose \(C\) and \(L\) large and the
+parameter of Lemma~\ref{lem:random} small, so that \(\varepsilon'\) is at most the given
+\(\varepsilon\); then choose \(\sigma_0\) and \(\lambda_1\). Then (a) and (b) hold in every good
+outcome. The edge count is as in Section~\ref{sec:proof1}: with \(\lambda_1\) large enough that \(4/D_1<1\), the
+graph on \(N\) vertices has at least \(cN\ln\ln N\) edges for large \(N\), with \(c=1/(2\ln C)\). \qed
+
+\section{Questions}
+
+\begin{enumerate}
+\item What are \(\liminf\) and \(\limsup\) of \(f(n)/(n\ln\ln n)\)? By Theorem~\ref{thm:constant} the
+\(\liminf\) is at least \(\gamma_4\). Since the graphs used have no \(4\)-regular subgraph at all, and
+such graphs have only \(O(n\log\log n)\) edges by~\cite{JS2023}, this method can change only the
+constant.
+\item Can the ratios \(1/3\) and \(3/8\) in Theorem~\ref{thm:nested} be lowered at
+\(c\,n\ln\ln n\) edges?
+\item For fixed \(\theta\le1/3\), what is the order of \(f_\theta(n)\)? Conditional on
+\cite{Johnson2026} or \cite{Kim2026} it is superlinear, and conditional on \cite{WangYu2026} it is
+\(O(n\ln\ln n)\).
+\end{enumerate}
+
+\section{The Lean formalization}\label{sec:lean}
+
+Theorem~\ref{thm:constant} is formalized in Lean~4~\cite{Lean4}, version 4.37.0, with
+Mathlib~\cite{Mathlib} version 4.37.0, in the file \texttt{Erdos585/Main.lean} of the repository
+\url{https://github.com/mysticflounder/erdos-585}. The file
+\texttt{comparator/Headline/Challenge.lean} imports Mathlib only, writes out every definition used
+and states the theorems without proof; it is the file to read in order to check what is claimed. The
+theorems are the following (namespace \texttt{Erdos585}).
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+declaration & statement \\
+\midrule
+\texttt{existsUnique\_isRoot} & for \(r\ge3\), equation~\eqref{eq:root} has exactly one root in
+\((0,1)\) \\
+\texttt{erdos\_585} & the four statements of Theorem~\ref{thm:constant}: the bipartite graphs
+without \(r\)-regular subgraphs; the lower limit for \(f\) together with \(\gamma_4>3.2283\); the
+lower limit for \(f_k\), \(k\ge2\); and \(\gamma_{2k}/k^2\to2\) \\
+\texttt{erdos\_585\_numeric} & \(3.2283\,N\ln\ln N\le f(N)\) for all large \(N\) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Definitions.} A graph has an \(r\)-regular subgraph if it has a subgraph with a nonempty
+vertex set in which every vertex has exactly \(r\) neighbours. Cycles are closed walks satisfying
+Mathlib's \texttt{IsCycle}; edge-disjointness refers to their edge lists and ``same vertex set'' to
+their supports. The number \(f_k(N)\) (\texttt{maxEdges}) is the supremum of the edge counts of
+graphs on \(N\) labelled vertices without such a family, a maximum for \(k\ge2\). Lower limits are
+taken in the extended reals.
+
+\paragraph{Hypotheses and axioms.} There are no external hypotheses. The only axioms used are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; the library contains no
+\texttt{sorry} and no \texttt{native\_decide}. The \texttt{sorry}s in \texttt{Challenge.lean} are
+placeholders for the proofs, which are given in \texttt{Solution.lean}. Continuous integration
+builds the library, audits the axioms, and runs
+\texttt{leanprover/comparator}~\cite{Comparator}, which checks that \texttt{Solution.lean} proves the
+statements of \texttt{Challenge.lean} and rechecks the proofs with the \texttt{nanoda} kernel and
+Lean's kernel.
+
+\paragraph{Differences from the text.} In the proof of Lemma~\ref{lem:random}, Lean counts the sets
+\(E'\) by \(2^{|I|s}\) instead of \((|I|+1)^{rs}\), which suffices because \(2^{|I|}\) is bounded by a
+power of \(\ln\sigma\), and it sums over the sets \(T_i\) directly. It shows that some outcome is good,
+by counting, instead of speaking of probability. Levels are numbered from \(0\). In the statements
+of \texttt{Challenge.lean} the growth of \(\gamma_r\) appears only in the form \(\gamma_{2k}/k^2\to2\); the
+two bounds on \(u_r\) behind it are proved for every \(r\) (\texttt{uRoot\_ge}, \texttt{uRoot\_le}).
+
+\paragraph{Not formalized.} Theorem~\ref{thm:nested}, Corollary~\ref{cor:theta}, the remarks and
+everything said about other work.
+
+\section{How this work was produced and checked}
+
+The arguments, the programs and the Lean code were written in December 2026 by AI agents (Anthropic
+Claude models, among them \texttt{claude-opus-5-6}) working under the author's direction, and this
+text was written on 29 December 2026 by an AI agent (\texttt{claude-sonnet-5-6}). The checks are:
+
+\begin{itemize}
+\item Theorem~\ref{thm:constant}: the Lean kernel, and the comparator run described in
+Section~\ref{sec:lean}.
+\item Theorem~\ref{thm:nested}: no formal proof. One AI referee, of the same model family as the
+author of the proof, checked an earlier write-up line by line and found no gap, and the agent that
+wrote this text rederived each step. Two programs in the directory \texttt{checks/} test the finite
+identities and inequalities on small random instances; they do not test the asymptotic statement.
+\end{itemize}
+
+No human mathematician has reviewed the paper, the proofs or the Lean code. A search for earlier
+work was made by AI agents on 29 December 2026. It did not reach MathSciNet or the full text
+of~\cite{PRS1995}, so the statements of novelty here mean only that we did not find the result.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Albayrak2026}
+A.~Albayrak,
+\emph{Small values and explicit constructions for Erd\H{o}s Problem \#585: graphs without two
+edge-disjoint cycles on the same vertex set},
+Zenodo preprint, version 1.1, 2026, \href{https://doi.org/10.5281/zenodo.24736092}{doi:10.5281/zenodo.24736092}.
+
+\bibitem{Bloom585}
+T.~F.~Bloom,
+Erd\H{o}s Problem \#585,
+\url{https://www.erdosproblems.com/585}, accessed 29 December 2026.
+
+\bibitem{Bollobas1978}
+B.~Bollob\'as,
+Nested cycles in graphs,
+in: \emph{Probl\`emes combinatoires et th\'eorie des graphes} (Orsay, 1976), Colloq. Internat.
+CNRS \textbf{260}, CNRS, Paris, 1978, pp.~49--50.
+
+\bibitem{CJMM2025}
+D.~Chakraborti, O.~Janzer, A.~Methuku and R.~Montgomery,
+Edge-disjoint cycles with the same vertex set,
+\emph{Adv. Math.} \textbf{469} (2025), 110228,
+\href{https://doi.org/10.1016/j.aim.2025.110228}{doi:10.1016/j.aim.2025.110228};
+\href{https://arxiv.org/abs/2404.07190}{arXiv:2404.07190}.
+
+\bibitem{CJMMdensity}
+D.~Chakraborti, O.~Janzer, A.~Methuku and R.~Montgomery,
+Regular subgraphs at every density,
+\emph{Trans. Amer. Math. Soc.} \textbf{379} (2026), 8069--8090,
+\href{https://doi.org/10.1090/tran/9694}{doi:10.1090/tran/9694};
+\href{https://arxiv.org/abs/2411.11785}{arXiv:2411.11785} (statement numbers as in version 2).
+
+\bibitem{CES1996}
+G.~Chen, P.~Erd\H{o}s and W.~Staton,
+Proof of a conjecture of Bollob\'as on nested cycles,
+\emph{J. Combin. Theory Ser. B} \textbf{66} (1996), 38--43,
+\href{https://doi.org/10.1006/jctb.1996.0005}{doi:10.1006/jctb.1996.0005}.
+
+\bibitem{Comparator}
+\texttt{leanprover/comparator},
+\url{https://github.com/leanprover/comparator}, commit \texttt{865edc14486c}.
+
+\bibitem{Dumbjack}
+dumbjack,
+\texttt{erdos-585-lower-bound-lean},
+\url{https://github.com/dumbjack/erdos-585-lower-bound-lean}, 27 December 2026.
+
+\bibitem{Erdos1976}
+P.~Erd\H{o}s,
+Problems and results in graph theory and combinatorial analysis,
+in: \emph{Proceedings of the Fifth British Combinatorial Conference} (Aberdeen, 1975), Congressus
+Numerantium \textbf{15}, Utilitas Math., Winnipeg, 1976, pp.~169--192.
+
+\bibitem{FKKL2022}
+I.~Fern\'andez, J.~Kim, Y.~Kim and H.~Liu,
+Nested cycles with no geometric crossings,
+\emph{Proc. Amer. Math. Soc. Ser. B} \textbf{9} (2022), 22--32,
+\href{https://doi.org/10.1090/bproc/107}{doi:10.1090/bproc/107}.
+
+\bibitem{JS2023}
+O.~Janzer and B.~Sudakov,
+Resolution of the Erd\H{o}s--Sauer problem on regular subgraphs,
+\emph{Forum Math. Pi} \textbf{11} (2023), e19,
+\href{https://doi.org/10.1017/fmp.2023.19}{doi:10.1017/fmp.2023.19};
+\href{https://arxiv.org/abs/2204.12455}{arXiv:2204.12455}.
+
+\bibitem{Johnson2026}
+J.~Johnson,
+\emph{Graphs of unbounded average degree with arbitrarily small chord ratios},
+Zenodo preprint, 12 December 2026,
+\href{https://doi.org/10.5281/zenodo.25123338}{doi:10.5281/zenodo.25123338}.
+
+\bibitem{Kim2026}
+J.~Kim,
+\emph{Ackermann hidden in the chords of cycles},
+preprint, 27 December 2026, \href{https://arxiv.org/abs/2612.43242}{arXiv:2612.43242}.
+
+\bibitem{LeftToSolve}
+\texttt{lefttosolve2/open-math-agents},
+file \texttt{proofs/erdos-585.R2.H2.lean},
+\url{https://github.com/lefttosolve2/open-math-agents}, 2 December 2026.
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich,
+The Lean 4 theorem prover and programming language,
+in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, Springer, 2021,
+pp.~625--635, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean mathematical library,
+in: \emph{Proceedings of CPP 2020}, ACM, 2020, pp.~367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{NingZeng2026}
+B.~Ning and J.~Zeng,
+\emph{Nested cycles and their extremal graphs},
+preprint, 23 December 2026, \href{https://hexagonmath.org/2612.06454v1}{hexagon:2612.06454v1}.
+
+\bibitem{OEIS}
+The On-Line Encyclopedia of Integer Sequences,
+sequence A402994, \url{https://oeis.org/A402994}.
+
+\bibitem{Plasma}
+Plasma AI,
+Erd\H{o}s wiki, library record of~\cite{PRS1995},
+\url{https://github.com/plasma-ai/erdos}, commit \texttt{14395a4a}, 23 December 2026.
+
+\bibitem{Plby}
+\texttt{plby/lean-proofs},
+file \texttt{src/latest/ErdosProblems/Erdos182/Lower.lean},
+\url{https://github.com/plby/lean-proofs}, 17 August 2026.
+
+\bibitem{PRS1995}
+L.~Pyber, V.~R\"odl and E.~Szemer\'edi,
+Dense graphs without 3-regular subgraphs,
+\emph{J. Combin. Theory Ser. B} \textbf{63} (1995), 41--54,
+\href{https://doi.org/10.1006/jctb.1995.1004}{doi:10.1006/jctb.1995.1004}.
+
+\bibitem{Seijo2026}
+\texttt{palmentropyc/erdos-585},
+\emph{Erd\H{o}s problem 585: an explicit constant in the lower bound \(n\log\log n\)},
+\url{https://github.com/palmentropyc/erdos-585}, commit \texttt{a776c7101a81}, 27 December 2026.
+
+\bibitem{WangYu2026}
+X.~Wang and G.~Yu,
+\emph{A solution to Erd\H{o}s's problem on edge-disjoint cycles},
+preprint, 21 December 2026, \href{https://hexagonmath.org/2612.05410v1}{hexagon:2612.05410v1}.
+
+\end{thebibliography}
+\end{document}
